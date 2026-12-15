@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ASSETS_PATHS } from '../data/deruData';
 import type { ProductItem } from '../types/deru';
 import { formatRupiah } from '../utils/formatters';
-import { SPRING_PANEL } from '../utils/motionTokens';
+import { TRANSITION_PANEL } from '../utils/motionTokens';
 
 interface ProductDetailModalProps {
   product: ProductItem | null;
@@ -57,23 +57,23 @@ function ProductDetailPanel({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 16, scale: 0.98 }}
-      transition={SPRING_PANEL}
-      className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[#FFFDF7] shadow-2xl sm:rounded-3xl"
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 12 }}
+      transition={TRANSITION_PANEL}
+      className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#24301F]/12 bg-[#FFFDF7] shadow-2xl sm:rounded-3xl"
     >
       <button
         type="button"
         onClick={onClose}
         aria-label="Tutup detail menu"
-        className="btn-press absolute top-3.5 right-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#1F2B18]/85 text-[#FFFDF7] backdrop-blur-xs hover:bg-[#1F2B18]"
+        className="btn-press absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#1F2B18]/85 text-[#FFFDF7] hover:bg-[#1F2B18]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
 
       <div className="overflow-y-auto">
-        <div className="relative aspect-[5/4] w-full bg-[#F3E9D2]">
+        <div className="aspect-[5/4] w-full bg-[#F2EFE6]">
           <img
             src={product.image || ASSETS_PATHS.menuPlaceholder}
             alt={product.name}
@@ -86,43 +86,36 @@ function ProductDetailPanel({
             }}
             className="h-full w-full object-cover"
           />
-          <span
-            className={`absolute bottom-3 left-4 rounded-full px-3.5 py-1 text-xs font-semibold shadow-xs ${
-              product.category === 'Matcha'
-                ? 'bg-[#4C6B32] text-[#FFFDF7]'
-                : product.category === 'Coffee'
-                  ? 'bg-[#7A4A2B] text-[#FFFDF7]'
-                  : 'bg-[#24301F] text-[#FFFDF7]'
-            }`}
-          >
-            {product.category}
-          </span>
         </div>
 
-        <div className="p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
+        <div className="p-6">
+          <span className="text-xs font-medium text-[#5A6652]">
+            {product.category}
+          </span>
+
+          <div className="mt-1 flex items-baseline justify-between gap-3">
             <h3
               id="detail-produk-title"
               className="text-xl font-bold text-[#24301F]"
             >
               {product.name}
             </h3>
-            <span className="tabular-nums shrink-0 text-lg font-extrabold text-[#7A4A2B]">
+            <span className="tabular-nums shrink-0 text-lg font-bold text-[#7A4A2B]">
               {formatRupiah(product.price)}
             </span>
           </div>
 
-          <p className="mt-2 text-sm leading-relaxed text-[#53604B]">
+          <p className="mt-2 text-sm leading-relaxed text-[#5A6652]">
             {product.description}
           </p>
 
           {product.available ? (
             <>
-              <div className="mt-5">
-                <p className="text-xs font-bold text-[#24301F]">
+              <div className="mt-5 border-t border-[#24301F]/10 pt-4">
+                <p className="text-xs font-semibold text-[#24301F]">
                   Catatan racikan (opsional)
                 </p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   {PREF_CHIPS.map((chip) => {
                     const active = selectedPrefs.includes(chip);
                     return (
@@ -131,10 +124,10 @@ function ProductDetailPanel({
                         type="button"
                         aria-pressed={active}
                         onClick={() => togglePref(chip)}
-                        className={`btn-press rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                        className={`btn-press rounded-full px-3.5 py-1.5 text-xs font-medium ${
                           active
-                            ? 'bg-[#4C6B32] text-[#FFFDF7]'
-                            : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F] hover:bg-[#F3E9D2]'
+                            ? 'bg-[#1F2B18] text-[#FFFDF7]'
+                            : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F] hover:border-[#24301F]/30'
                         }`}
                       >
                         {chip}
@@ -161,7 +154,7 @@ function ProductDetailPanel({
                     type="button"
                     onClick={() => setQty((q) => q + 1)}
                     aria-label="Tambah jumlah"
-                    className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3F5929]"
+                    className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -170,14 +163,14 @@ function ProductDetailPanel({
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="btn-press flex-1 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] shadow-sm hover:bg-[#3F5929]"
+                  className="btn-press flex-1 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
                   Tambah · {formatRupiah(product.price * qty)}
                 </button>
               </div>
             </>
           ) : (
-            <div className="mt-5 rounded-2xl bg-[#F6F1E6] p-4 text-center text-xs font-semibold text-[#53604B]">
+            <div className="mt-5 rounded-2xl border border-[#24301F]/10 bg-[#F6F1E6] p-4 text-center text-xs font-medium text-[#5A6652]">
               Menu ini sedang habis dan belum bisa dipesan.
             </div>
           )}
@@ -214,9 +207,9 @@ export function ProductDetailModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#172011]/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#1F2B18]/65 backdrop-blur-xs"
           />
 
           <ProductDetailPanel

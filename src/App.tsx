@@ -1,17 +1,12 @@
 import { MotionConfig } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AdminPage } from './components/AdminPage';
 import { CartDrawer } from './components/CartDrawer';
-import { FloatingCartBar } from './components/FloatingCartBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HoursLocationSection } from './components/HoursLocationSection';
 import { MenuSection } from './components/MenuSection';
-import {
-  BrandMarqueeStrip,
-  ToastNotice,
-} from './components/MotionPrimitives';
 import { OrderSection } from './components/OrderSection';
 import { PackageCalculatorSection } from './components/PackageCalculatorSection';
 import { ProductDetailModal } from './components/ProductDetailModal';
@@ -67,8 +62,6 @@ export default function App() {
   const [orderNote, setOrderNote] = useState('');
   const [detailProduct, setDetailProduct] = useState<ProductItem | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     function handlePopState() {
@@ -100,28 +93,15 @@ export default function App() {
     () => filterMenuProducts(products, filter),
     [products, filter],
   );
-  const cartSummary = useMemo(() => {
+  const cartCount = useMemo(() => {
     let count = 0;
-    let total = 0;
     for (const item of cartItems) {
       const p = products.find((prod) => prod.id === item.productId);
       if (!p || !p.visible || !p.available) continue;
       count += item.quantity;
-      total += p.price * item.quantity;
     }
-    return { count, total };
+    return count;
   }, [cartItems, products]);
-
-  function showToast(msg: string) {
-    setToastMessage(msg);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-      toastTimerRef.current = null;
-    }, 2200);
-  }
 
   function navigateToAdmin() {
     window.history.pushState({}, '', '/admin');
@@ -200,8 +180,6 @@ export default function App() {
     if (noteTag) {
       setOrderNote((prev) => (prev.trim() ? `${prev.trim()}; ${noteTag}` : noteTag));
     }
-
-    showToast(`${qtyToAdd}× ${product.name} masuk pesanan`);
   }
 
   function handleUpdateCartQuantity(productId: string, nextQty: number) {
@@ -217,7 +195,6 @@ export default function App() {
 
   function handleClearCart() {
     setCartItems([]);
-    showToast('Keranjang dikosongkan');
   }
 
   function handleRecordWhatsAppOrder(payload: {
@@ -306,17 +283,13 @@ export default function App() {
             Langsung ke konten utama
           </a>
 
-          <ToastNotice message={toastMessage} />
-
           <Header
-            cartCount={cartSummary.count}
+            cartCount={cartCount}
             onOpenCartDrawer={() => setCartDrawerOpen(true)}
           />
 
           <main id="konten-utama">
             <HeroSection storeStatus={storeStatus} />
-
-            <BrandMarqueeStrip />
 
             <MenuSection
               filteredProducts={filteredProducts}
@@ -341,25 +314,12 @@ export default function App() {
               onRecordWhatsAppOrder={handleRecordWhatsAppOrder}
               onCreateSimulatedWebOrder={handleCreateSimulatedWebOrder}
               onUpdateSimulatedPaymentStatus={handleUpdateSimulatedPaymentStatus}
-              onNotifyToast={showToast}
             />
 
-            <HoursLocationSection
-              storeStatus={storeStatus}
-              onNotifyToast={showToast}
-            />
+            <HoursLocationSection storeStatus={storeStatus} />
           </main>
 
-          <Footer
-            onOpenAdmin={navigateToAdmin}
-            hasFloatingCart={cartSummary.count > 0}
-          />
-
-          <FloatingCartBar
-            cartCount={cartSummary.count}
-            totalAmount={cartSummary.total}
-            onOpenDrawer={() => setCartDrawerOpen(true)}
-          />
+          <Footer onOpenAdmin={navigateToAdmin} />
 
           <CartDrawer
             open={cartDrawerOpen}

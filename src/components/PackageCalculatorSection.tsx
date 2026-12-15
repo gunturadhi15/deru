@@ -1,5 +1,4 @@
-import { Calculator, Calendar, Check, MessageCircle } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Calendar, Check, MessageCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EVENT_PACKAGE_RULES } from '../data/deruData';
 import type { EventCalculatorInput, ProductItem } from '../types/deru';
@@ -9,8 +8,7 @@ import {
   buildEventPackageWhatsAppMessage,
   buildWhatsAppUrl,
 } from '../utils/whatsapp';
-import { SPRING_SNAPPY } from '../utils/motionTokens';
-import { AnimatedRupiah } from './MotionPrimitives';
+import { EditorialReveal } from './MotionPrimitives';
 
 interface PackageCalculatorSectionProps {
   products: ProductItem[];
@@ -57,13 +55,6 @@ export function PackageCalculatorSection({
 
   const canSendInquiry = !result.belowMinimum && result.hasSelectedVariants;
 
-  // Hitung posisi visual marker budget pada gauge (0..100%)
-  const budgetGaugePercent = useMemo(() => {
-    if (!input.budget || result.upperBound <= 0) return 0;
-    const maxScale = Math.max(result.upperBound * 1.25, input.budget);
-    return Math.min(100, Math.max(4, Math.round((input.budget / maxScale) * 100)));
-  }, [input.budget, result.upperBound]);
-
   function toggleVariant(variantId: string) {
     setInput((prev) => {
       const exists = prev.selectedVariantIds.includes(variantId);
@@ -99,34 +90,36 @@ export function PackageCalculatorSection({
     <section
       id="paket-acara"
       aria-labelledby="heading-paket-acara"
-      className="border-y border-[#24301F]/8 bg-[#F3E9D2]/45 py-12 sm:py-16"
+      className="border-y border-[#24301F]/10 bg-[#F3E9D2]/60 py-14 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-6">
-          <h2
-            id="heading-paket-acara"
-            className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
-          >
-            Kalkulator{' '}
-            <span className="font-serif-accent text-3xl font-normal text-[#4C6B32] sm:text-[2.65rem]">
-              Paket Acara
-            </span>
-          </h2>
-          <p className="mt-1.5 text-sm text-[#53604B] sm:text-base">
-            Hitung kisaran harga untuk ulang tahun, acara kantor, kampus, atau
-            pernikahan (minimal {EVENT_PACKAGE_RULES.minQty} gelas, diskon 5%
-            mulai {EVENT_PACKAGE_RULES.discountThresholdQty} gelas).
-          </p>
-        </div>
+        <EditorialReveal>
+          <div className="mb-8 max-w-2xl">
+            <h2
+              id="heading-paket-acara"
+              className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
+            >
+              Kalkulator{' '}
+              <span className="font-serif-accent text-3xl font-normal text-[#4C6B32] sm:text-[2.65rem]">
+                Paket Acara
+              </span>
+            </h2>
+            <p className="mt-1.5 text-sm text-[#5A6652] sm:text-base">
+              Hitung kisaran harga untuk ulang tahun, acara kantor, kampus, atau
+              pernikahan (minimal {EVENT_PACKAGE_RULES.minQty} gelas, diskon 5%
+              mulai {EVENT_PACKAGE_RULES.discountThresholdQty} gelas).
+            </p>
+          </div>
+        </EditorialReveal>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Form Kalkulator */}
-          <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-7">
+          <div className="editorial-card rounded-3xl p-5 sm:p-7 lg:col-span-7">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="jenis-acara"
-                  className="block text-xs font-bold text-[#24301F]"
+                  className="block text-xs font-semibold text-[#24301F]"
                 >
                   Jenis acara
                 </label>
@@ -136,7 +129,7 @@ export function PackageCalculatorSection({
                   onChange={(e) =>
                     setInput((prev) => ({ ...prev, eventType: e.target.value }))
                   }
-                  className="mt-1.5 w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] px-3.5 py-2.5 text-sm font-medium text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                  className="mt-1.5 w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] px-3.5 py-2.5 text-sm font-medium text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                 >
                   {EVENT_PACKAGE_RULES.eventTypes.map((type) => (
                     <option key={type} value={type}>
@@ -149,13 +142,13 @@ export function PackageCalculatorSection({
               <div>
                 <label
                   htmlFor="tanggal-acara"
-                  className="block text-xs font-bold text-[#24301F]"
+                  className="block text-xs font-semibold text-[#24301F]"
                 >
                   Tanggal acara
                 </label>
                 <div className="relative mt-1.5">
                   <Calendar
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#53604B]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6652]"
                     aria-hidden="true"
                   />
                   <input
@@ -168,7 +161,7 @@ export function PackageCalculatorSection({
                         eventDate: e.target.value,
                       }))
                     }
-                    className="w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] py-2.5 pr-3.5 pl-10 text-sm font-medium text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                    className="w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] py-2.5 pr-3.5 pl-10 text-sm font-medium text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                   />
                 </div>
               </div>
@@ -176,7 +169,7 @@ export function PackageCalculatorSection({
               <div>
                 <label
                   htmlFor="jumlah-gelas"
-                  className="block text-xs font-bold text-[#24301F]"
+                  className="block text-xs font-semibold text-[#24301F]"
                 >
                   Jumlah gelas
                 </label>
@@ -192,7 +185,7 @@ export function PackageCalculatorSection({
                       quantity: Math.max(0, Number(e.target.value) || 0),
                     }))
                   }
-                  className="tabular-nums mt-1.5 w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] px-3.5 py-2.5 text-sm font-semibold text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                  className="tabular-nums mt-1.5 w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] px-3.5 py-2.5 text-sm font-semibold text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                 />
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {QTY_PRESETS.map((qty) => (
@@ -202,10 +195,10 @@ export function PackageCalculatorSection({
                       onClick={() =>
                         setInput((prev) => ({ ...prev, quantity: qty }))
                       }
-                      className={`btn-press tabular-nums rounded-full px-3 py-1 text-xs font-semibold ${
+                      className={`btn-press tabular-nums rounded-full px-3 py-1 text-xs font-medium ${
                         input.quantity === qty
-                          ? 'bg-[#4C6B32] text-[#FFFDF7]'
-                          : 'bg-[#F3E9D2] text-[#24301F] hover:bg-[#4C6B32]/15'
+                          ? 'bg-[#1F2B18] text-[#FFFDF7]'
+                          : 'border border-[#24301F]/14 bg-[#FFFDF7] text-[#24301F] hover:border-[#24301F]/30'
                       }`}
                     >
                       {qty} gelas
@@ -217,7 +210,7 @@ export function PackageCalculatorSection({
               <div>
                 <label
                   htmlFor="budget-acara"
-                  className="block text-xs font-bold text-[#24301F]"
+                  className="block text-xs font-semibold text-[#24301F]"
                 >
                   Budget (opsional)
                 </label>
@@ -236,46 +229,53 @@ export function PackageCalculatorSection({
                     }
                     onChange={(e) => handleBudgetChange(e.target.value)}
                     placeholder="Contoh: 2.000.000"
-                    className="tabular-nums w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] py-2.5 pr-3.5 pl-10 text-sm font-semibold text-[#24301F] placeholder:font-normal placeholder:text-[#53604B]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                    className="tabular-nums w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] py-2.5 pr-3.5 pl-10 text-sm font-semibold text-[#24301F] placeholder:font-normal placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-[#53604B]">
-                  Isi jika ingin cek kecocokan dengan anggaran acara.
+                <p className="mt-1.5 text-xs text-[#5A6652]">
+                  Opsional, untuk cek kesesuaian dengan anggaran.
                 </p>
               </div>
             </div>
 
             {/* Pilih Varian */}
-            <div className="mt-6">
+            <div className="mt-6 border-t border-[#24301F]/10 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#24301F]">
-                  Pilih varian minuman ({input.selectedVariantIds.length} dipilih)
+                <span className="text-xs font-semibold text-[#24301F]">
+                  Pilih varian ({input.selectedVariantIds.length} dipilih)
                 </span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2 text-xs">
                   <button
                     type="button"
                     onClick={() => selectByCategory('Matcha')}
-                    className="btn-press rounded-full bg-[#E6EFE0] px-3 py-1 text-[11px] font-semibold text-[#4C6B32] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
+                    className="font-medium text-[#4C6B32] hover:underline"
                   >
                     + Semua Matcha
                   </button>
+                  <span className="text-[#24301F]/25">·</span>
                   <button
                     type="button"
                     onClick={() => selectByCategory('Coffee')}
-                    className="btn-press rounded-full bg-[#F3E4D7] px-3 py-1 text-[11px] font-semibold text-[#7A4A2B] hover:bg-[#7A4A2B] hover:text-[#FFFDF7]"
+                    className="font-medium text-[#7A4A2B] hover:underline"
                   >
                     + Semua Coffee
                   </button>
                   {input.selectedVariantIds.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setInput((prev) => ({ ...prev, selectedVariantIds: [] }))
-                      }
-                      className="btn-press rounded-full border border-[#24301F]/15 px-3 py-1 text-[11px] font-semibold text-[#53604B] hover:bg-[#F3E9D2]"
-                    >
-                      Reset
-                    </button>
+                    <>
+                      <span className="text-[#24301F]/25">·</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInput((prev) => ({
+                            ...prev,
+                            selectedVariantIds: [],
+                          }))
+                        }
+                        className="font-medium text-[#5A6652] hover:text-[#24301F]"
+                      >
+                        Reset
+                      </button>
+                    </>
                   ) : null}
                 </div>
               </div>
@@ -293,15 +293,15 @@ export function PackageCalculatorSection({
                       onClick={() => toggleVariant(product.id)}
                       className={`btn-press flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left ${
                         disabled
-                          ? 'cursor-not-allowed border-[#24301F]/10 bg-[#F6F1E6]/60 opacity-60'
+                          ? 'cursor-not-allowed border-[#24301F]/8 bg-[#F6F1E6]/60 opacity-55'
                           : selected
-                            ? 'border-[#4C6B32] bg-[#E6EFE0]/70'
-                            : 'border-[#24301F]/12 bg-[#F6F1E6] hover:bg-[#F3E9D2]'
+                            ? 'border-[#4C6B32] bg-[#F3E9D2]/60'
+                            : 'border-[#24301F]/12 bg-[#F6F1E6] hover:border-[#24301F]/28'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                             selected
                               ? 'border-[#4C6B32] bg-[#4C6B32] text-[#FFFDF7]'
                               : 'border-[#24301F]/25 bg-[#FFFDF7]'
@@ -326,60 +326,43 @@ export function PackageCalculatorSection({
           </div>
 
           {/* Panel Hasil Kisaran */}
-          <div className="hero-atmosphere relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 text-[#F3E9D2] shadow-lg lg:col-span-5">
-            <div
-              aria-hidden="true"
-              className="artisan-grain pointer-events-none absolute inset-0"
-            />
-
-            <div className="relative">
+          <div className="flex flex-col justify-between rounded-3xl bg-[#1F2B18] p-6 text-[#F3E9D2] sm:p-7 lg:col-span-5">
+            <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3E9D2]/85">
-                  <Calculator className="h-4 w-4" aria-hidden="true" />
-                  <span>Kisaran harga paket</span>
+                <span className="text-xs font-medium text-[#F3E9D2]/75">
+                  Kisaran harga paket
                 </span>
                 {result.discountApplied ? (
-                  <span className="rounded-full bg-[#4C6B32] px-3 py-1 text-xs font-semibold text-[#FFFDF7]">
+                  <span className="rounded-full border border-[#F3E9D2]/25 px-3 py-0.5 text-xs font-medium text-[#F3E9D2]">
                     Diskon 5% aktif
                   </span>
                 ) : null}
               </div>
 
               {!result.hasSelectedVariants ? (
-                <div className="mt-5 rounded-2xl border border-[#F3E9D2]/20 bg-[#F3E9D2]/10 p-4">
-                  <p className="text-base font-bold text-[#FFFDF7]">
+                <div className="mt-5 border-t border-[#F3E9D2]/15 pt-5">
+                  <p className="text-lg font-bold text-[#FFFDF7]">
                     {result.budgetLabel}
                   </p>
-                  <p className="mt-1 text-sm text-[#F3E9D2]/85">
+                  <p className="mt-1.5 text-sm text-[#F3E9D2]/80">
                     {result.budgetAdvice}
                   </p>
                 </div>
               ) : result.belowMinimum ? (
-                <div className="mt-5 rounded-2xl border border-[#F3E9D2]/20 bg-[#F3E9D2]/10 p-4">
+                <div className="mt-5 border-t border-[#F3E9D2]/15 pt-5">
                   <p className="text-lg font-bold text-[#FFFDF7]">
                     Minimal pemesanan {result.minQty} gelas
                   </p>
-                  <p className="mt-1 text-sm text-[#F3E9D2]/85">
+                  <p className="mt-1.5 text-sm text-[#F3E9D2]/80">
                     {result.budgetAdvice}
                   </p>
                 </div>
               ) : (
                 <>
-                  <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-2xl font-extrabold tracking-tight text-[#FFFDF7] sm:text-3xl">
-                    {result.isSinglePrice ? (
-                      <>
-                        <span>Sekitar</span>
-                        <AnimatedRupiah value={result.lowerBound} />
-                      </>
-                    ) : (
-                      <>
-                        <AnimatedRupiah value={result.lowerBound} />
-                        <span className="text-[#F3E9D2]/70">–</span>
-                        <AnimatedRupiah value={result.upperBound} />
-                      </>
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-xs text-[#F3E9D2]/80">
+                  <p className="tabular-nums mt-4 text-2xl font-bold tracking-tight text-[#FFFDF7] sm:text-3xl">
+                    {result.rangeDisplay}
+                  </p>
+                  <p className="mt-2 text-xs text-[#F3E9D2]/75">
                     Untuk {input.quantity} gelas · harga satuan{' '}
                     {result.minUnitPrice === result.maxUnitPrice
                       ? formatRupiah(result.minUnitPrice)
@@ -388,40 +371,11 @@ export function PackageCalculatorSection({
                   </p>
 
                   {result.budgetStatus !== 'no_budget' ? (
-                    <div
-                      className={`mt-5 rounded-2xl border p-4 ${
-                        result.budgetStatus === 'within_budget'
-                          ? 'border-[#8BD164]/40 bg-[#4C6B32]/30'
-                          : result.budgetStatus === 'adjustable'
-                            ? 'border-[#F3E9D2]/30 bg-[#F3E9D2]/12'
-                            : 'border-[#E69E7A]/40 bg-[#7A4A2B]/40'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-[#FFFDF7]">
-                          {result.budgetLabel}
-                        </p>
-                        <span className="tabular-nums text-xs font-semibold text-[#F3E9D2]">
-                          {formatRupiah(input.budget ?? 0)}
-                        </span>
-                      </div>
-
-                      <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#172011]/60">
-                        <motion.div
-                          initial={false}
-                          animate={{ width: `${budgetGaugePercent}%` }}
-                          transition={SPRING_SNAPPY}
-                          className={`h-full rounded-full ${
-                            result.budgetStatus === 'within_budget'
-                              ? 'bg-[#8BD164]'
-                              : result.budgetStatus === 'adjustable'
-                                ? 'bg-[#F3E9D2]'
-                                : 'bg-[#E69E7A]'
-                          }`}
-                        />
-                      </div>
-
-                      <p className="mt-2 text-xs leading-relaxed text-[#F3E9D2]/90">
+                    <div className="mt-6 rounded-2xl border border-[#F3E9D2]/20 bg-[#F3E9D2]/8 p-4">
+                      <p className="text-sm font-bold text-[#FFFDF7]">
+                        {result.budgetLabel}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#F3E9D2]/85">
                         {result.budgetAdvice}
                       </p>
                     </div>
@@ -430,8 +384,8 @@ export function PackageCalculatorSection({
               )}
             </div>
 
-            <div className="relative mt-6 border-t border-[#F3E9D2]/15 pt-5">
-              <p className="text-xs leading-relaxed text-[#F3E9D2]/80">
+            <div className="mt-8 border-t border-[#F3E9D2]/15 pt-5">
+              <p className="text-xs leading-relaxed text-[#F3E9D2]/75">
                 {EVENT_PACKAGE_RULES.disclaimer}
               </p>
 
@@ -447,7 +401,7 @@ export function PackageCalculatorSection({
                       result.lowerBound,
                     )
                   }
-                  className="btn-press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] shadow-md hover:bg-[#3F5929]"
+                  className="btn-press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Tanya paket lewat WhatsApp</span>
@@ -456,7 +410,7 @@ export function PackageCalculatorSection({
                 <button
                   type="button"
                   disabled
-                  className="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#F3E9D2]/15 px-5 py-3 text-sm font-semibold text-[#F3E9D2]/50"
+                  className="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#F3E9D2]/12 px-5 py-3 text-sm font-semibold text-[#F3E9D2]/45"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Tanya paket lewat WhatsApp</span>

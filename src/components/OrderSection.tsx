@@ -10,7 +10,7 @@ import {
   Store,
   Trash2,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
 import type {
@@ -22,12 +22,12 @@ import type {
   ProductItem,
 } from '../types/deru';
 import { formatRupiah } from '../utils/formatters';
+import { TRANSITION_TAB } from '../utils/motionTokens';
 import {
   buildRegularOrderWhatsAppMessage,
   buildWhatsAppUrl,
 } from '../utils/whatsapp';
-import { SPRING_SNAPPY } from '../utils/motionTokens';
-import { AnimatedRupiah } from './MotionPrimitives';
+import { EditorialReveal } from './MotionPrimitives';
 
 interface OrderSectionProps {
   products: ProductItem[];
@@ -56,7 +56,6 @@ interface OrderSectionProps {
     orderId: string,
     simStatus: PaymentSimulationStatus,
   ) => void;
-  onNotifyToast?: (msg: string) => void;
 }
 
 type OrderTab = 'whatsapp' | 'grabfood' | 'web_sim';
@@ -78,7 +77,6 @@ export function OrderSection({
   onRecordWhatsAppOrder,
   onCreateSimulatedWebOrder,
   onUpdateSimulatedPaymentStatus,
-  onNotifyToast,
 }: OrderSectionProps) {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -154,7 +152,6 @@ export function OrderSection({
     try {
       await navigator.clipboard.writeText(STORE_INFO.grabFoodName);
       setCopiedGrabFood(true);
-      onNotifyToast?.('Nama gerai GrabFood tersalin');
       window.setTimeout(() => setCopiedGrabFood(false), 2000);
     } catch {
       // Abaikan jika clipboard diblokir browser
@@ -212,59 +209,60 @@ export function OrderSection({
       ...activeSimulatedOrder,
       simStatus: 'lunas',
     });
-    onNotifyToast?.('Status simulasi diubah ke lunas');
   }
 
   return (
     <section
       id="pesanan"
       aria-labelledby="heading-pesanan"
-      className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16"
+      className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20"
     >
-      <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2
-            id="heading-pesanan"
-            className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
-          >
-            Pesananmu
-          </h2>
-          <p className="mt-1 text-sm text-[#53604B] sm:text-base">
-            Cek isi keranjang, isi data pemesan, lalu pilih cara pesan.
-          </p>
-        </div>
+      <EditorialReveal>
+        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2
+              id="heading-pesanan"
+              className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
+            >
+              Pesananmu
+            </h2>
+            <p className="mt-1.5 text-sm text-[#5A6652] sm:text-base">
+              Cek isi keranjang, isi data pemesan, lalu pilih cara pesan.
+            </p>
+          </div>
 
-        {detailedItems.length > 0 ? (
-          <button
-            type="button"
-            onClick={onClearCart}
-            className="btn-press inline-flex w-fit items-center gap-1.5 rounded-full border border-[#24301F]/15 bg-[#FFFDF7] px-3.5 py-1.5 text-xs font-semibold text-[#7A4A2B] hover:bg-[#F3E9D2]"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kosongkan keranjang</span>
-          </button>
-        ) : null}
-      </div>
+          {detailedItems.length > 0 ? (
+            <button
+              type="button"
+              onClick={onClearCart}
+              className="btn-press inline-flex w-fit items-center gap-1.5 rounded-full border border-[#24301F]/15 bg-[#FFFDF7] px-3.5 py-1.5 text-xs font-semibold text-[#7A4A2B] hover:bg-[#F3E9D2]"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Kosongkan keranjang</span>
+            </button>
+          ) : null}
+        </div>
+      </EditorialReveal>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Kolom Kiri: Keranjang */}
-        <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
+        <div className="editorial-card rounded-3xl p-5 sm:p-7 lg:col-span-6">
           <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
             <ShoppingBag className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
             <span>Keranjang minuman</span>
           </div>
 
           {detailedItems.length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-[#24301F]/20 bg-[#F6F1E6] px-5 py-8 text-center">
+            <div className="mt-5 rounded-2xl border border-dashed border-[#24301F]/18 bg-[#F6F1E6] px-5 py-10 text-center">
               <p className="text-sm font-semibold text-[#24301F]">
                 Keranjang masih kosong
               </p>
-              <p className="mt-1 text-xs text-[#53604B]">
+              <p className="mt-1 text-xs text-[#5A6652]">
                 Pilih minuman di bagian Menu, lalu tekan tombol Tambah.
               </p>
               <a
                 href="#menu"
-                className="btn-press mt-4 inline-flex items-center justify-center rounded-full bg-[#4C6B32] px-5 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3F5929]"
+                className="btn-press mt-4 inline-flex items-center justify-center rounded-full bg-[#4C6B32] px-5 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
               >
                 Pilih menu dulu
               </a>
@@ -272,84 +270,78 @@ export function OrderSection({
           ) : (
             <>
               <ul className="mt-4 divide-y divide-[#24301F]/10">
-                <AnimatePresence initial={false}>
-                  {detailedItems.map(({ product, quantity, subtotal }) => (
-                    <motion.li
-                      key={product.id}
-                      layout
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: -16 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-center justify-between gap-3 py-3.5"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <img
-                          src={product.image || ASSETS_PATHS.menuPlaceholder}
-                          alt={product.name}
-                          className="h-12 w-12 shrink-0 rounded-2xl object-cover"
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#24301F]">
-                            {product.name}
-                          </p>
-                          <p className="tabular-nums text-xs text-[#53604B]">
-                            {formatRupiah(product.price)} / gelas
-                          </p>
-                        </div>
+                {detailedItems.map(({ product, quantity, subtotal }) => (
+                  <li
+                    key={product.id}
+                    className="flex items-center justify-between gap-3 py-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={product.image || ASSETS_PATHS.menuPlaceholder}
+                        alt={product.name}
+                        className="h-12 w-12 shrink-0 rounded-xl bg-[#F2EFE6] object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[#24301F]">
+                          {product.name}
+                        </p>
+                        <p className="tabular-nums text-xs text-[#5A6652]">
+                          {formatRupiah(product.price)} / gelas
+                        </p>
                       </div>
+                    </div>
 
-                      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                        <div className="inline-flex items-center gap-1 rounded-full bg-[#F3E9D2] p-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateCartQuantity(product.id, quantity - 1)
-                            }
-                            aria-label={`Kurangi ${product.name}`}
-                            className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF7] text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
-                          >
-                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                          <span className="tabular-nums min-w-5 text-center text-xs font-bold text-[#24301F]">
-                            {quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateCartQuantity(product.id, quantity + 1)
-                            }
-                            aria-label={`Tambah ${product.name}`}
-                            className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3F5929]"
-                          >
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                        <span className="tabular-nums min-w-20 text-right text-sm font-bold text-[#7A4A2B]">
-                          {formatRupiah(subtotal)}
+                    <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-[#F3E9D2] p-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateCartQuantity(product.id, quantity - 1)
+                          }
+                          aria-label={`Kurangi ${product.name}`}
+                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF7] text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
+                        >
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="tabular-nums min-w-5 text-center text-xs font-bold text-[#24301F]">
+                          {quantity}
                         </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateCartQuantity(product.id, quantity + 1)
+                          }
+                          aria-label={`Tambah ${product.name}`}
+                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
                       </div>
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
+                      <span className="tabular-nums min-w-20 text-right text-sm font-bold text-[#7A4A2B]">
+                        {formatRupiah(subtotal)}
+                      </span>
+                    </div>
+                  </li>
+                ))}
               </ul>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#24301F]/15 pt-4">
-                <span className="text-sm font-bold text-[#24301F]">Total</span>
-                <AnimatedRupiah
-                  value={totalAmount}
-                  className="text-xl font-extrabold text-[#7A4A2B]"
-                />
+              <div className="mt-4 flex items-center justify-between border-t border-[#24301F]/14 pt-4">
+                <span className="text-sm font-semibold text-[#24301F]">
+                  Total
+                </span>
+                <span className="tabular-nums text-xl font-bold text-[#7A4A2B]">
+                  {formatRupiah(totalAmount)}
+                </span>
               </div>
             </>
           )}
         </div>
 
         {/* Kolom Kanan: Data Pemesan & Cara Pesan */}
-        <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
+        <div className="editorial-card rounded-3xl p-5 sm:p-7 lg:col-span-6">
           <h3 className="text-sm font-bold text-[#24301F]">Data pemesan</h3>
 
-          <div className="mt-3 space-y-3.5">
+          <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
@@ -367,10 +359,10 @@ export function OrderSection({
                     if (nameError && e.target.value.trim()) setNameError(false);
                   }}
                   placeholder="Nama kamu"
-                  className={`mt-1 w-full rounded-2xl border bg-[#F6F1E6] px-3.5 py-2.5 text-sm text-[#24301F] placeholder:text-[#53604B]/70 focus:bg-[#FFFDF7] focus:outline-none ${
+                  className={`mt-1.5 w-full rounded-2xl border bg-[#F6F1E6] px-3.5 py-2.5 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:bg-[#FFFDF7] focus:outline-none ${
                     nameError
                       ? 'border-[#7A4A2B]'
-                      : 'border-[#24301F]/15 focus:border-[#4C6B32]'
+                      : 'border-[#24301F]/14 focus:border-[#4C6B32]'
                   }`}
                 />
                 {nameError ? (
@@ -394,7 +386,7 @@ export function OrderSection({
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="08xxxxxxxxxx"
-                  className="mt-1 w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] px-3.5 py-2.5 text-sm text-[#24301F] placeholder:text-[#53604B]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                  className="mt-1.5 w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] px-3.5 py-2.5 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                 />
               </div>
             </div>
@@ -415,8 +407,8 @@ export function OrderSection({
                         onClick={() => setDeliveryMethod(method)}
                         className={`btn-press rounded-full px-4 py-2 text-xs font-semibold ${
                           active
-                            ? 'bg-[#4C6B32] text-[#FFFDF7]'
-                            : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F] hover:bg-[#F3E9D2]'
+                            ? 'bg-[#1F2B18] text-[#FFFDF7]'
+                            : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F] hover:border-[#24301F]/30'
                         }`}
                       >
                         {method}
@@ -440,7 +432,7 @@ export function OrderSection({
                 value={note}
                 onChange={(e) => onChangeNote(e.target.value)}
                 placeholder="Misal: es sedikit, manis normal, atau patokan alamat antar"
-                className="mt-1 w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] px-3.5 py-2 text-sm text-[#24301F] placeholder:text-[#53604B]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                className="mt-1.5 w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] px-3.5 py-2 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {QUICK_NOTES.map((chip) => (
@@ -448,7 +440,7 @@ export function OrderSection({
                     key={chip}
                     type="button"
                     onClick={() => handleAppendQuickNote(chip)}
-                    className="btn-press rounded-full bg-[#F3E9D2] px-3 py-1 text-[11px] font-semibold text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
+                    className="btn-press rounded-full border border-[#24301F]/12 bg-[#F6F1E6] px-3 py-1 text-[11px] font-medium text-[#24301F] hover:border-[#4C6B32]"
                   >
                     + {chip}
                   </button>
@@ -457,7 +449,7 @@ export function OrderSection({
             </div>
           </div>
 
-          {/* Pilihan Cara Pesan dengan Animated Tab Indicator */}
+          {/* Pilihan Cara Pesan: Baris Garis Bawah Tenang */}
           <div className="mt-6 border-t border-[#24301F]/10 pt-5">
             <span className="block text-xs font-bold text-[#24301F]">
               Cara pesan
@@ -465,7 +457,7 @@ export function OrderSection({
             <div
               role="tablist"
               aria-label="Pilih cara pesan"
-              className="mt-2 flex flex-wrap gap-1.5 rounded-2xl bg-[#F6F1E6] p-1"
+              className="mt-3 flex flex-wrap gap-5 border-b border-[#24301F]/12"
             >
               {(
                 [
@@ -483,19 +475,21 @@ export function OrderSection({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`btn-press relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
-                      active ? 'text-[#FFFDF7]' : 'text-[#24301F] hover:text-[#4C6B32]'
+                    className={`relative inline-flex items-center gap-1.5 pb-2.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'text-[#24301F]'
+                        : 'text-[#5A6652] hover:text-[#24301F]'
                     }`}
                   >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{tab.label}</span>
                     {active ? (
                       <motion.span
-                        layoutId="order-method-pill"
-                        transition={SPRING_SNAPPY}
-                        className="absolute inset-0 rounded-full bg-[#1F2B18] shadow-xs"
+                        layoutId="order-tab-underline"
+                        transition={TRANSITION_TAB}
+                        className="absolute right-0 -bottom-[1px] left-0 h-[2px] rounded-full bg-[#4C6B32]"
                       />
                     ) : null}
-                    <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 );
               })}
@@ -503,8 +497,8 @@ export function OrderSection({
 
             {activeTab === 'whatsapp' ? (
               <div className="mt-4 rounded-2xl bg-[#F6F1E6] p-4">
-                <p className="text-xs font-semibold text-[#53604B]">
-                  Ringkasan pesan yang akan dikirim ke WhatsApp Deru:
+                <p className="text-xs font-medium text-[#5A6652]">
+                  Ringkasan pesan untuk WhatsApp Deru:
                 </p>
                 <pre className="mt-2 overflow-x-auto rounded-xl border border-[#24301F]/10 bg-[#FFFDF7] p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#24301F]">
                   {orderRecords.length > 0
@@ -520,8 +514,8 @@ export function OrderSection({
                   aria-disabled={orderRecords.length === 0}
                   className={`btn-press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${
                     orderRecords.length > 0
-                      ? 'bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3F5929]'
-                      : 'cursor-not-allowed bg-[#24301F]/15 text-[#53604B]'
+                      ? 'bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]'
+                      : 'cursor-not-allowed bg-[#24301F]/14 text-[#5A6652]'
                   }`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -537,20 +531,20 @@ export function OrderSection({
               </div>
             ) : activeTab === 'grabfood' ? (
               <div className="mt-4 rounded-2xl bg-[#F6F1E6] p-4">
-                <p className="text-xs font-semibold text-[#53604B]">
+                <p className="text-xs font-medium text-[#5A6652]">
                   Nama gerai di GrabFood:
                 </p>
                 <p className="mt-1.5 text-base font-bold text-[#24301F]">
                   {STORE_INFO.grabFoodName}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#53604B]">
+                <p className="mt-1 text-xs leading-relaxed text-[#5A6652]">
                   Tautan langsung belum tersedia. Salin nama gerai di atas lalu
                   cari di aplikasi GrabFood.
                 </p>
                 <button
                   type="button"
                   onClick={handleCopyGrabFood}
-                  className="btn-press mt-4 inline-flex items-center gap-2 rounded-full bg-[#4C6B32] px-5 py-2.5 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3F5929]"
+                  className="btn-press mt-4 inline-flex items-center gap-2 rounded-full bg-[#4C6B32] px-5 py-2.5 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
                   {copiedGrabFood ? (
                     <>
@@ -566,14 +560,12 @@ export function OrderSection({
                 </button>
               </div>
             ) : (
-              <div className="mt-4 rounded-2xl border border-[#7A4A2B]/25 bg-[#F6F1E6] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#7A4A2B] px-3 py-1 text-[11px] font-bold tracking-wide text-[#FFFDF7]">
-                    SIMULASI PEMBAYARAN — BUKAN TRANSAKSI ASLI
-                  </span>
-                </div>
+              <div className="mt-4 rounded-2xl border border-[#7A4A2B]/20 bg-[#F6F1E6] p-4">
+                <p className="text-xs font-bold tracking-wide text-[#7A4A2B]">
+                  SIMULASI PEMBAYARAN — BUKAN TRANSAKSI ASLI
+                </p>
 
-                <p className="mt-2.5 text-xs leading-relaxed text-[#53604B]">
+                <p className="mt-2 text-xs leading-relaxed text-[#5A6652]">
                   Tahap awal hanya simulasi tampilan alur bayar tanpa QR asli.
                   Saat rilis pembayaran sungguhan, sistem memakai{' '}
                   <strong className="text-[#24301F]">Midtrans</strong> atau{' '}
@@ -582,15 +574,15 @@ export function OrderSection({
                   lewat webhook.
                 </p>
 
-                <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#24301F]/25 bg-[#FFFDF7] px-4 py-5 text-center">
+                <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#24301F]/22 bg-[#FFFDF7] px-4 py-5 text-center">
                   <QrCode
-                    className="h-10 w-10 text-[#53604B]/70"
+                    className="h-9 w-9 text-[#5A6652]/70"
                     aria-hidden="true"
                   />
-                  <p className="mt-2 text-xs font-bold text-[#24301F]">
+                  <p className="mt-2 text-xs font-semibold text-[#24301F]">
                     Area Ilustrasi Simulasi (Tanpa QR Asli)
                   </p>
-                  <p className="tabular-nums mt-0.5 text-sm font-extrabold text-[#7A4A2B]">
+                  <p className="tabular-nums mt-0.5 text-sm font-bold text-[#7A4A2B]">
                     {activeSimulatedOrder
                       ? formatRupiah(activeSimulatedOrder.total)
                       : formatRupiah(totalAmount)}
@@ -604,8 +596,8 @@ export function OrderSection({
                     onClick={handleStartSimulatedCheckout}
                     className={`btn-press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${
                       orderRecords.length > 0
-                        ? 'bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3F5929]'
-                        : 'cursor-not-allowed bg-[#24301F]/15 text-[#53604B]'
+                        ? 'bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]'
+                        : 'cursor-not-allowed bg-[#24301F]/14 text-[#5A6652]'
                     }`}
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
@@ -614,7 +606,7 @@ export function OrderSection({
                 ) : (
                   <div className="mt-4 rounded-2xl bg-[#FFFDF7] p-3.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#53604B]">
+                      <span className="font-medium text-[#5A6652]">
                         Kode simulasi:
                       </span>
                       <span className="tabular-nums font-bold text-[#24301F]">
@@ -622,11 +614,11 @@ export function OrderSection({
                       </span>
                     </div>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#53604B]">
+                      <span className="font-medium text-[#5A6652]">
                         Status simulasi:
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 font-bold capitalize ${
+                        className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
                           activeSimulatedOrder.simStatus === 'lunas'
                             ? 'bg-[#4C6B32] text-[#FFFDF7]'
                             : 'bg-[#F3E9D2] text-[#7A4A2B]'
@@ -641,7 +633,7 @@ export function OrderSection({
                         <button
                           type="button"
                           onClick={handleMarkSimulatedPaid}
-                          className="btn-press flex-1 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3F5929]"
+                          className="btn-press flex-1 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                         >
                           Simulasikan lunas (demo)
                         </button>
