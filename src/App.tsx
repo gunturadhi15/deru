@@ -1,12 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdminPage } from './components/AdminPage';
+import { CartDrawer } from './components/CartDrawer';
+import { FloatingCartBar } from './components/FloatingCartBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HoursLocationSection } from './components/HoursLocationSection';
 import { MenuSection } from './components/MenuSection';
+import {
+  BrandMarqueeStrip,
+  ToastNotice,
+} from './components/MotionPrimitives';
 import { OrderSection } from './components/OrderSection';
 import { PackageCalculatorSection } from './components/PackageCalculatorSection';
+import { ProductDetailModal } from './components/ProductDetailModal';
 import {
   authenticateAdmin,
   createOrderRecord,
@@ -56,8 +64,12 @@ export default function App() {
   const [orders, setOrders] = useState<OrderRecord[]>(() => loadStoredOrders());
   const [filter, setFilter] = useState<MenuFilterState>(DEFAULT_MENU_FILTER);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [orderNote, setOrderNote] = useState('');
+  const [detailProduct, setDetailProduct] = useState<ProductItem | null>(null);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  // Sinkronisasi antar-tab agar perubahan admin langsung terlihat di tab pembeli
   useEffect(() => {
     function handlePopState() {
       setRouteAdmin(isAdminPath(window.location.pathname));
@@ -88,10 +100,28 @@ export default function App() {
     () => filterMenuProducts(products, filter),
     [products, filter],
   );
-  const cartCount = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
-    [cartItems],
-  );
+  const cartSummary = useMemo(() => {
+    let count = 0;
+    let total = 0;
+    for (const item of cartItems) {
+      const p = products.find((prod) => prod.id === item.productId);
+      if (!p || !p.visible || !p.available) continue;
+      count += item.quantity;
+      total += p.price * item.quantity;
+    }
+    return { count, total };
+  }, [cartItems, products]);
+
+  function showToast(msg: string) {
+    setToastMessage(msg);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }
 
   function navigateToAdmin() {
     window.history.pushState({}, '', '/admin');
@@ -151,7 +181,7 @@ export default function App() {
     });
   }
 
-  function handleAddToCart(productId: string) {
+  function handleAddToCart(productId: string, qtyToAdd = 1, noteTag?: string) {
     const product = products.find((p) => p.id === productId);
     if (!product || !product.available || !product.visible) return;
 
@@ -159,11 +189,19 @@ export default function App() {
       const existing = prev.find((c) => c.productId === productId);
       if (existing) {
         return prev.map((c) =>
-          c.productId === productId ? { ...c, quantity: c.quantity + 1 } : c,
+          c.productId === productId
+            ? { ...c, quantity: c.quantity + qtyToAdd }
+            : c,
         );
       }
-      return [...prev, { productId, quantity: 1 }];
+      return [...prev, { productId, quantity: qtyToAdd }];
     });
+
+    if (noteTag) {
+      setOrderNote((prev) => (prev.trim() ? `${prev.trim()}; ${noteTag}` : noteTag));
+    }
+
+    showToast(`${qtyToAdd}× ${product.name} masuk pesanan`);
   }
 
   function handleUpdateCartQuantity(productId: string, nextQty: number) {
@@ -179,6 +217,7 @@ export default function App() {
 
   function handleClearCart() {
     setCartItems([]);
+    showToast('Keranjang dikosongkan');
   }
 
   function handleRecordWhatsAppOrder(payload: {
@@ -239,63 +278,108 @@ export default function App() {
     });
   }
 
-  if (routeAdmin) {
-    return (
-      <AdminPage
-        isAuthenticated={adminAuth}
-        onLogin={handleAdminLogin}
-        onLogout={handleAdminLogout}
-        onBackToStore={navigateToStore}
-        products={products}
-        onSaveProduct={handleSaveProduct}
-        onDeleteProduct={handleDeleteProduct}
-        onResetProducts={handleResetProducts}
-        orders={adminAuth ? orders : []}
-        onUpdateOrderStatus={handleUpdateOrderStatus}
-      />
-    );
+  function scrollToOrderSection() {
+    document.getElementById('pesanan')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F1E6] text-[#24301F]">
-      <a
-        href="#konten-utama"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#4C6B32] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-      >
-        Langsung ke konten utama
-      </a>
-
-      <Header cartCount={cartCount} />
-
-      <main id="konten-utama">
-        <HeroSection storeStatus={storeStatus} />
-
-        <MenuSection
-          filteredProducts={filteredProducts}
-          totalVisibleCount={visibleProducts.length}
-          filter={filter}
-          onChangeFilter={setFilter}
-          cartItems={cartItems}
-          onAddToCart={handleAddToCart}
-          onUpdateCartQuantity={handleUpdateCartQuantity}
-        />
-
-        <PackageCalculatorSection products={products} />
-
-        <OrderSection
+    <MotionConfig reducedMotion="user">
+      {routeAdmin ? (
+        <AdminPage
+          isAuthenticated={adminAuth}
+          onLogin={handleAdminLogin}
+          onLogout={handleAdminLogout}
+          onBackToStore={navigateToStore}
           products={products}
-          cartItems={cartItems}
-          onUpdateCartQuantity={handleUpdateCartQuantity}
-          onClearCart={handleClearCart}
-          onRecordWhatsAppOrder={handleRecordWhatsAppOrder}
-          onCreateSimulatedWebOrder={handleCreateSimulatedWebOrder}
-          onUpdateSimulatedPaymentStatus={handleUpdateSimulatedPaymentStatus}
+          onSaveProduct={handleSaveProduct}
+          onDeleteProduct={handleDeleteProduct}
+          onResetProducts={handleResetProducts}
+          orders={adminAuth ? orders : []}
+          onUpdateOrderStatus={handleUpdateOrderStatus}
         />
+      ) : (
+        <div className="min-h-screen bg-[#F6F1E6] text-[#24301F]">
+          <a
+            href="#konten-utama"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#4C6B32] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          >
+            Langsung ke konten utama
+          </a>
 
-        <HoursLocationSection storeStatus={storeStatus} />
-      </main>
+          <ToastNotice message={toastMessage} />
 
-      <Footer onOpenAdmin={navigateToAdmin} />
-    </div>
+          <Header
+            cartCount={cartSummary.count}
+            onOpenCartDrawer={() => setCartDrawerOpen(true)}
+          />
+
+          <main id="konten-utama">
+            <HeroSection storeStatus={storeStatus} />
+
+            <BrandMarqueeStrip />
+
+            <MenuSection
+              filteredProducts={filteredProducts}
+              totalVisibleCount={visibleProducts.length}
+              filter={filter}
+              onChangeFilter={setFilter}
+              cartItems={cartItems}
+              onAddToCart={(id) => handleAddToCart(id)}
+              onUpdateCartQuantity={handleUpdateCartQuantity}
+              onOpenDetail={(product) => setDetailProduct(product)}
+            />
+
+            <PackageCalculatorSection products={products} />
+
+            <OrderSection
+              products={products}
+              cartItems={cartItems}
+              note={orderNote}
+              onChangeNote={setOrderNote}
+              onUpdateCartQuantity={handleUpdateCartQuantity}
+              onClearCart={handleClearCart}
+              onRecordWhatsAppOrder={handleRecordWhatsAppOrder}
+              onCreateSimulatedWebOrder={handleCreateSimulatedWebOrder}
+              onUpdateSimulatedPaymentStatus={handleUpdateSimulatedPaymentStatus}
+              onNotifyToast={showToast}
+            />
+
+            <HoursLocationSection
+              storeStatus={storeStatus}
+              onNotifyToast={showToast}
+            />
+          </main>
+
+          <Footer
+            onOpenAdmin={navigateToAdmin}
+            hasFloatingCart={cartSummary.count > 0}
+          />
+
+          <FloatingCartBar
+            cartCount={cartSummary.count}
+            totalAmount={cartSummary.total}
+            onOpenDrawer={() => setCartDrawerOpen(true)}
+          />
+
+          <CartDrawer
+            open={cartDrawerOpen}
+            onClose={() => setCartDrawerOpen(false)}
+            products={products}
+            cartItems={cartItems}
+            onUpdateCartQuantity={handleUpdateCartQuantity}
+            onClearCart={handleClearCart}
+            onProceedToOrder={scrollToOrderSection}
+          />
+
+          <ProductDetailModal
+            product={detailProduct}
+            onClose={() => setDetailProduct(null)}
+            onAddProductWithNote={(id, qty, tag) =>
+              handleAddToCart(id, qty, tag)
+            }
+          />
+        </div>
+      )}
+    </MotionConfig>
   );
 }

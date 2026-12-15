@@ -10,6 +10,7 @@ import {
   Store,
   Trash2,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
 import type {
@@ -25,10 +26,14 @@ import {
   buildRegularOrderWhatsAppMessage,
   buildWhatsAppUrl,
 } from '../utils/whatsapp';
+import { SPRING_SNAPPY } from '../utils/motionTokens';
+import { AnimatedRupiah } from './MotionPrimitives';
 
 interface OrderSectionProps {
   products: ProductItem[];
   cartItems: CartItem[];
+  note: string;
+  onChangeNote: (nextNote: string) => void;
   onUpdateCartQuantity: (productId: string, nextQty: number) => void;
   onClearCart: () => void;
   onRecordWhatsAppOrder: (payload: {
@@ -51,24 +56,34 @@ interface OrderSectionProps {
     orderId: string,
     simStatus: PaymentSimulationStatus,
   ) => void;
+  onNotifyToast?: (msg: string) => void;
 }
 
 type OrderTab = 'whatsapp' | 'grabfood' | 'web_sim';
 
+const QUICK_NOTES = [
+  'Es sedikit',
+  'Less sugar',
+  'Normal sugar',
+  'Es terpisah',
+] as const;
+
 export function OrderSection({
   products,
   cartItems,
+  note,
+  onChangeNote,
   onUpdateCartQuantity,
   onClearCart,
   onRecordWhatsAppOrder,
   onCreateSimulatedWebOrder,
   onUpdateSimulatedPaymentStatus,
+  onNotifyToast,
 }: OrderSectionProps) {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryMethod, setDeliveryMethod] =
     useState<DeliveryMethod>('Ambil di gerai');
-  const [note, setNote] = useState('');
   const [activeTab, setActiveTab] = useState<OrderTab>('whatsapp');
   const [nameError, setNameError] = useState(false);
   const [copiedGrabFood, setCopiedGrabFood] = useState(false);
@@ -125,10 +140,21 @@ export function OrderSection({
 
   const waHref = useMemo(() => buildWhatsAppUrl(waMessage), [waMessage]);
 
+  function handleAppendQuickNote(chip: string) {
+    const trimmed = note.trim();
+    if (!trimmed) {
+      onChangeNote(chip);
+      return;
+    }
+    if (trimmed.toLowerCase().includes(chip.toLowerCase())) return;
+    onChangeNote(`${trimmed}, ${chip}`);
+  }
+
   async function handleCopyGrabFood() {
     try {
       await navigator.clipboard.writeText(STORE_INFO.grabFoodName);
       setCopiedGrabFood(true);
+      onNotifyToast?.('Nama gerai GrabFood tersalin');
       window.setTimeout(() => setCopiedGrabFood(false), 2000);
     } catch {
       // Abaikan jika clipboard diblokir browser
@@ -186,6 +212,7 @@ export function OrderSection({
       ...activeSimulatedOrder,
       simStatus: 'lunas',
     });
+    onNotifyToast?.('Status simulasi diubah ke lunas');
   }
 
   return (
@@ -198,7 +225,7 @@ export function OrderSection({
         <div>
           <h2
             id="heading-pesanan"
-            className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-3xl"
+            className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
           >
             Pesananmu
           </h2>
@@ -221,7 +248,7 @@ export function OrderSection({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Kolom Kiri: Keranjang */}
-        <div className="rounded-3xl border border-[#24301F]/10 bg-[#FFFDF7] p-5 shadow-2xs sm:p-6 lg:col-span-6">
+        <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
           <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
             <ShoppingBag className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
             <span>Keranjang minuman</span>
@@ -245,73 +272,81 @@ export function OrderSection({
           ) : (
             <>
               <ul className="mt-4 divide-y divide-[#24301F]/10">
-                {detailedItems.map(({ product, quantity, subtotal }) => (
-                  <li
-                    key={product.id}
-                    className="flex items-center justify-between gap-3 py-3.5"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <img
-                        src={product.image || ASSETS_PATHS.menuPlaceholder}
-                        alt={product.name}
-                        className="h-12 w-12 shrink-0 rounded-2xl object-cover"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#24301F]">
-                          {product.name}
-                        </p>
-                        <p className="tabular-nums text-xs text-[#53604B]">
-                          {formatRupiah(product.price)} / gelas
-                        </p>
+                <AnimatePresence initial={false}>
+                  {detailedItems.map(({ product, quantity, subtotal }) => (
+                    <motion.li
+                      key={product.id}
+                      layout
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: -16 }}
+                      transition={{ duration: 0.2 }}
+                      className="flex items-center justify-between gap-3 py-3.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={product.image || ASSETS_PATHS.menuPlaceholder}
+                          alt={product.name}
+                          className="h-12 w-12 shrink-0 rounded-2xl object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#24301F]">
+                            {product.name}
+                          </p>
+                          <p className="tabular-nums text-xs text-[#53604B]">
+                            {formatRupiah(product.price)} / gelas
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                      <div className="inline-flex items-center gap-1 rounded-full bg-[#F3E9D2] p-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateCartQuantity(product.id, quantity - 1)
-                          }
-                          aria-label={`Kurangi ${product.name}`}
-                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF7] text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
-                        >
-                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <span className="tabular-nums min-w-5 text-center text-xs font-bold text-[#24301F]">
-                          {quantity}
+                      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                        <div className="inline-flex items-center gap-1 rounded-full bg-[#F3E9D2] p-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateCartQuantity(product.id, quantity - 1)
+                            }
+                            aria-label={`Kurangi ${product.name}`}
+                            className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF7] text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
+                          >
+                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <span className="tabular-nums min-w-5 text-center text-xs font-bold text-[#24301F]">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateCartQuantity(product.id, quantity + 1)
+                            }
+                            aria-label={`Tambah ${product.name}`}
+                            className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3F5929]"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <span className="tabular-nums min-w-20 text-right text-sm font-bold text-[#7A4A2B]">
+                          {formatRupiah(subtotal)}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateCartQuantity(product.id, quantity + 1)
-                          }
-                          aria-label={`Tambah ${product.name}`}
-                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3F5929]"
-                        >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
                       </div>
-                      <span className="tabular-nums min-w-20 text-right text-sm font-bold text-[#7A4A2B]">
-                        {formatRupiah(subtotal)}
-                      </span>
-                    </div>
-                  </li>
-                ))}
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
               </ul>
 
               <div className="mt-4 flex items-center justify-between border-t border-[#24301F]/15 pt-4">
                 <span className="text-sm font-bold text-[#24301F]">Total</span>
-                <span className="tabular-nums text-xl font-extrabold text-[#7A4A2B]">
-                  {formatRupiah(totalAmount)}
-                </span>
+                <AnimatedRupiah
+                  value={totalAmount}
+                  className="text-xl font-extrabold text-[#7A4A2B]"
+                />
               </div>
             </>
           )}
         </div>
 
         {/* Kolom Kanan: Data Pemesan & Cara Pesan */}
-        <div className="rounded-3xl border border-[#24301F]/10 bg-[#FFFDF7] p-5 shadow-2xs sm:p-6 lg:col-span-6">
+        <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-6">
           <h3 className="text-sm font-bold text-[#24301F]">Data pemesan</h3>
 
           <div className="mt-3 space-y-3.5">
@@ -403,14 +438,26 @@ export function OrderSection({
                 id="catatan-pesanan"
                 rows={2}
                 value={note}
-                onChange={(e) => setNote(e.target.value)}
+                onChange={(e) => onChangeNote(e.target.value)}
                 placeholder="Misal: es sedikit, manis normal, atau patokan alamat antar"
                 className="mt-1 w-full rounded-2xl border border-[#24301F]/15 bg-[#F6F1E6] px-3.5 py-2 text-sm text-[#24301F] placeholder:text-[#53604B]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
               />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {QUICK_NOTES.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => handleAppendQuickNote(chip)}
+                    className="btn-press rounded-full bg-[#F3E9D2] px-3 py-1 text-[11px] font-semibold text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Pilihan Cara Pesan */}
+          {/* Pilihan Cara Pesan dengan Animated Tab Indicator */}
           <div className="mt-6 border-t border-[#24301F]/10 pt-5">
             <span className="block text-xs font-bold text-[#24301F]">
               Cara pesan
@@ -418,50 +465,40 @@ export function OrderSection({
             <div
               role="tablist"
               aria-label="Pilih cara pesan"
-              className="mt-2 flex flex-wrap gap-2"
+              className="mt-2 flex flex-wrap gap-1.5 rounded-2xl bg-[#F6F1E6] p-1"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'whatsapp'}
-                onClick={() => setActiveTab('whatsapp')}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
-                  activeTab === 'whatsapp'
-                    ? 'bg-[#1F2B18] text-[#FFFDF7]'
-                    : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F]'
-                }`}
-              >
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>WhatsApp</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'grabfood'}
-                onClick={() => setActiveTab('grabfood')}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
-                  activeTab === 'grabfood'
-                    ? 'bg-[#1F2B18] text-[#FFFDF7]'
-                    : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F]'
-                }`}
-              >
-                <Store className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>GrabFood</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'web_sim'}
-                onClick={() => setActiveTab('web_sim')}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
-                  activeTab === 'web_sim'
-                    ? 'bg-[#1F2B18] text-[#FFFDF7]'
-                    : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F]'
-                }`}
-              >
-                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Bayar di web (Simulasi)</span>
-              </button>
+              {(
+                [
+                  { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+                  { id: 'grabfood', label: 'GrabFood', icon: Store },
+                  { id: 'web_sim', label: 'Bayar di web (Simulasi)', icon: CreditCard },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`btn-press relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      active ? 'text-[#FFFDF7]' : 'text-[#24301F] hover:text-[#4C6B32]'
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="order-method-pill"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-0 rounded-full bg-[#1F2B18] shadow-xs"
+                      />
+                    ) : null}
+                    <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {activeTab === 'whatsapp' ? (
@@ -545,7 +582,6 @@ export function OrderSection({
                   lewat webhook.
                 </p>
 
-                {/* Kotak dummy non-QR agar jelas bukan QR sungguhan */}
                 <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#24301F]/25 bg-[#FFFDF7] px-4 py-5 text-center">
                   <QrCode
                     className="h-10 w-10 text-[#53604B]/70"

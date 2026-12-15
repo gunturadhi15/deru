@@ -16,8 +16,10 @@ import {
   Upload,
   Users,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ASSETS_PATHS, EVENT_PACKAGE_RULES, STORE_INFO } from '../data/deruData';
+import { SPRING_SNAPPY } from '../utils/motionTokens';
 import { buildCustomerCrmList } from '../services/deruStore';
 import type {
   MenuCategory,
@@ -183,8 +185,12 @@ export function AdminPage({
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#1F2B18] px-4 py-10 text-[#F3E9D2] sm:px-6">
-        <div className="mx-auto max-w-md">
+      <div className="hero-atmosphere relative min-h-screen overflow-hidden px-4 py-10 text-[#F3E9D2] sm:px-6">
+        <div
+          aria-hidden="true"
+          className="artisan-grain pointer-events-none absolute inset-0"
+        />
+        <div className="relative mx-auto max-w-md">
           <button
             type="button"
             onClick={onBackToStore}
@@ -404,7 +410,7 @@ export function AdminPage({
         <div
           role="tablist"
           aria-label="Menu dashboard admin"
-          className="flex flex-wrap gap-2 rounded-3xl border border-[#24301F]/10 bg-[#FFFDF7] p-2.5 shadow-2xs"
+          className="surface-card flex flex-wrap gap-1.5 rounded-3xl p-2"
         >
           {(
             [
@@ -423,14 +429,19 @@ export function AdminPage({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold sm:text-sm ${
-                  active
-                    ? 'bg-[#4C6B32] text-[#FFFDF7]'
-                    : 'bg-[#F6F1E6] text-[#24301F] hover:bg-[#F3E9D2]'
+                className={`btn-press relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  active ? 'text-[#FFFDF7]' : 'text-[#24301F] hover:text-[#4C6B32]'
                 }`}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{tab.label}</span>
+                {active ? (
+                  <motion.span
+                    layoutId="admin-tab-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-full bg-[#4C6B32] shadow-xs"
+                  />
+                ) : null}
+                <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
@@ -469,11 +480,16 @@ export function AdminPage({
               </div>
             </div>
 
-            {formOpen ? (
-              <form
-                onSubmit={handleSubmitProduct}
-                className="mt-5 rounded-3xl border border-[#4C6B32]/30 bg-[#FFFDF7] p-5 shadow-sm sm:p-6"
-              >
+            <AnimatePresence initial={false}>
+              {formOpen ? (
+                <motion.form
+                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={SPRING_SNAPPY}
+                  onSubmit={handleSubmitProduct}
+                  className="surface-card mt-5 rounded-3xl border-[#4C6B32]/30 p-5 sm:p-6"
+                >
                 <h2 className="text-base font-bold text-[#24301F]">
                   {productForm.id ? 'Ubah menu' : 'Tambah menu baru'}
                 </h2>
@@ -662,8 +678,9 @@ export function AdminPage({
                     Batal
                   </button>
                 </div>
-              </form>
+              </motion.form>
             ) : null}
+            </AnimatePresence>
 
             <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
               {products.map((product) => (
