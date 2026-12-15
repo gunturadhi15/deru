@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  --bg-dark: #1F2B18;
+  --accent-matcha: #4C6B32;
+  --accent-matcha-hover: #3F5929;
+  --accent-coffee: #7A4A2B;
+  --surface-cream: #F3E9D2;
+  --bg-page: #F6F1E6;
+  --bg-card: #FFFDF7;
+  --text-main: #24301F;
+  --text-muted: #53604B;
+  --border-soft: rgba(36, 48, 31, 0.12);
+  --border-strong: rgba(36, 48, 31, 0.24);
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif-accent: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-block-start: 80px;
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  background-color: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+.font-serif-accent {
+  font-family: var(--font-serif-accent);
+  font-style: italic;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-matcha);
+  outline-offset: 2px;
+}
+
+/* Mencegah zoom otomatis iOS Safari pada input */
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+
+.btn-press {
+  transition:
+    transform 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    opacity 140ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-press:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
