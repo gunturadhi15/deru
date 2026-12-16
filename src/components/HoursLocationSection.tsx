@@ -123,7 +123,7 @@ export function HoursLocationSection({
                   <MessageCircle className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
                   <span>{t.hoursLocation.waCardTitle}</span>
                 </div>
-                <p className="tabular-nums mt-3 text-base font-bold text-[#7A4A2B]">
+                <p dir="ltr" className="tabular-nums mt-3 w-fit text-base font-bold text-[#7A4A2B]">
                   {STORE_INFO.whatsappDisplay}
                 </p>
                 <p className="mt-1 text-xs text-[#5A6652]">

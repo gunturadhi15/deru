@@ -312,7 +312,7 @@ export function OrderSection({
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                      <span className="tabular-nums min-w-20 text-right text-sm font-bold text-[#7A4A2B]">
+                      <span className="tabular-nums min-w-20 text-end text-sm font-bold text-[#7A4A2B]">
                         {formatRupiah(subtotal)}
                       </span>
                     </div>
@@ -500,7 +500,12 @@ export function OrderSection({
                 <p className="text-xs font-medium text-[#5A6652]">
                   {t.order.waPreviewIntro}
                 </p>
-                <pre className="mt-2 overflow-x-auto rounded-xl border border-[#24301F]/10 bg-[#FFFDF7] p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#24301F]">
+                <pre
+                  dir={orderRecords.length > 0 ? 'ltr' : undefined}
+                  className={`mt-2 overflow-x-auto rounded-xl border border-[#24301F]/10 bg-[#FFFDF7] p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#24301F] ${
+                    orderRecords.length > 0 ? 'text-left' : ''
+                  }`}
+                >
                   {orderRecords.length > 0 ? waMessage : t.order.waEmptyNotice}
                 </pre>
 

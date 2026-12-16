@@ -65,8 +65,9 @@ export function PackageCalculatorSection({
         input.selectedVariantIds,
         input.budget,
         lang,
+        t,
       ),
-    [result, products, input.selectedVariantIds, input.budget, lang],
+    [result, products, input.selectedVariantIds, input.budget, lang, t],
   );
 
   const waMessage = useMemo(
@@ -176,7 +177,7 @@ export function PackageCalculatorSection({
                 </label>
                 <div className="relative mt-1.5">
                   <Calendar
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6652]"
+                    className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6652]"
                     aria-hidden="true"
                   />
                   <input
@@ -189,7 +190,7 @@ export function PackageCalculatorSection({
                         eventDate: e.target.value,
                       }))
                     }
-                    className="w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] py-2.5 pr-3.5 pl-10 text-sm font-medium text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                    className="w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] py-2.5 ps-10 pe-3.5 text-sm font-medium text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                   />
                 </div>
               </div>
@@ -243,7 +244,7 @@ export function PackageCalculatorSection({
                   {t.calculator.budgetLabel}
                 </label>
                 <div className="relative mt-1.5">
-                  <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold text-[#7A4A2B]">
+                  <span className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-sm font-semibold text-[#7A4A2B]">
                     Rp
                   </span>
                   <input
@@ -257,7 +258,7 @@ export function PackageCalculatorSection({
                     }
                     onChange={(e) => handleBudgetChange(e.target.value)}
                     placeholder={t.calculator.budgetPlaceholder}
-                    className="tabular-nums w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] py-2.5 pr-3.5 pl-10 text-sm font-semibold text-[#24301F] placeholder:font-normal placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
+                    className="tabular-nums w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] py-2.5 ps-10 pe-3.5 text-sm font-semibold text-[#24301F] placeholder:font-normal placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
                   />
                 </div>
                 <p className="mt-1.5 text-xs text-[#5A6652]">
@@ -319,7 +320,7 @@ export function PackageCalculatorSection({
                       disabled={disabled}
                       aria-pressed={selected}
                       onClick={() => toggleVariant(product.id)}
-                      className={`btn-press flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left ${
+                      className={`btn-press flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-start ${
                         disabled
                           ? 'cursor-not-allowed border-[#24301F]/8 bg-[#F6F1E6]/60 opacity-55'
                           : selected

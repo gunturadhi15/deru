@@ -43,7 +43,7 @@ export function MenuSection({
   onUpdateCartQuantity,
   onOpenDetail,
 }: MenuSectionProps) {
-  const { lang, t } = useLanguage();
+  const { lang, productDescriptions, t } = useLanguage();
   const [sortBy, setSortBy] = useState<SortOption>('default');
 
   const sortedProducts = useMemo(() => {
@@ -135,7 +135,7 @@ export function MenuSection({
               {t.menu.searchPlaceholder}
             </label>
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6652]"
+              className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6652]"
               aria-hidden="true"
             />
             <input
@@ -146,14 +146,14 @@ export function MenuSection({
                 onChangeFilter({ ...filter, query: e.target.value })
               }
               placeholder={t.menu.searchPlaceholder}
-              className="w-full rounded-full border border-[#24301F]/14 bg-[#FFFDF7] py-2 pr-9 pl-10 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:outline-none"
+              className="w-full rounded-full border border-[#24301F]/14 bg-[#FFFDF7] py-2 ps-10 pe-9 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:outline-none"
             />
             {filter.query.length > 0 ? (
               <button
                 type="button"
                 onClick={() => onChangeFilter({ ...filter, query: '' })}
                 aria-label={t.menu.clearSearch}
-                className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#5A6652] hover:bg-[#F3E9D2] hover:text-[#24301F]"
+                className="absolute top-1/2 end-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#5A6652] hover:bg-[#F3E9D2] hover:text-[#24301F]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -165,14 +165,14 @@ export function MenuSection({
               {t.menu.sortDefault}
             </label>
             <ArrowUpDown
-              className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5A6652]"
+              className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5A6652]"
               aria-hidden="true"
             />
             <select
               id="urutkan-menu"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="w-full appearance-none rounded-full border border-[#24301F]/14 bg-[#FFFDF7] py-2 pr-8 pl-9 text-xs font-semibold text-[#24301F] focus:border-[#4C6B32] focus:outline-none sm:w-auto"
+              className="w-full appearance-none rounded-full border border-[#24301F]/14 bg-[#FFFDF7] py-2 ps-9 pe-8 text-xs font-semibold text-[#24301F] focus:border-[#4C6B32] focus:outline-none sm:w-auto"
             >
               <option value="default">{t.menu.sortDefault}</option>
               <option value="price_asc">{t.menu.sortAsc}</option>
@@ -203,7 +203,11 @@ export function MenuSection({
         <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {sortedProducts.map((product) => {
             const qty = getQuantityInCart(product.id);
-            const localizedDesc = translateProductDescription(product, lang);
+            const localizedDesc = translateProductDescription(
+              product,
+              lang,
+              productDescriptions,
+            );
             return (
               <article
                 key={product.id}
@@ -212,7 +216,7 @@ export function MenuSection({
                 <button
                   type="button"
                   onClick={() => onOpenDetail(product)}
-                  className="relative aspect-[5/5.4] w-full overflow-hidden bg-[#F2EFE6] text-left focus-visible:outline-offset-[-2px]"
+                  className="relative aspect-[5/5.4] w-full overflow-hidden bg-[#F2EFE6] text-start focus-visible:outline-offset-[-2px]"
                 >
                   <img
                     src={product.image || ASSETS_PATHS.menuPlaceholder}
@@ -229,7 +233,7 @@ export function MenuSection({
                     }`}
                   />
                   {!product.available ? (
-                    <span className="absolute top-3 right-3 rounded-full bg-[#1F2B18] px-3 py-1 text-xs font-semibold text-[#FFFDF7]">
+                    <span className="absolute top-3 end-3 rounded-full bg-[#1F2B18] px-3 py-1 text-xs font-semibold text-[#FFFDF7]">
                       {t.menu.soldOut}
                     </span>
                   ) : null}
@@ -245,7 +249,7 @@ export function MenuSection({
                       <button
                         type="button"
                         onClick={() => onOpenDetail(product)}
-                        className="text-left text-base font-bold text-[#24301F] transition-colors hover:text-[#4C6B32]"
+                        className="text-start text-base font-bold text-[#24301F] transition-colors hover:text-[#4C6B32]"
                       >
                         {product.name}
                       </button>

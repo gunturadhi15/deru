@@ -31,7 +31,7 @@ function ProductDetailPanel({
     noteTag?: string,
   ) => void;
 }) {
-  const { lang, t } = useLanguage();
+  const { lang, productDescriptions, t } = useLanguage();
   const [qty, setQty] = useState(1);
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
 
@@ -63,7 +63,7 @@ function ProductDetailPanel({
         type="button"
         onClick={onClose}
         aria-label={t.detail.closeLabel}
-        className="btn-press absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#1F2B18]/85 text-[#FFFDF7] hover:bg-[#1F2B18]"
+        className="btn-press absolute top-4 end-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#1F2B18]/85 text-[#FFFDF7] hover:bg-[#1F2B18]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -102,7 +102,7 @@ function ProductDetailPanel({
           </div>
 
           <p className="mt-2 text-sm leading-relaxed text-[#5A6652]">
-            {translateProductDescription(product, lang)}
+            {translateProductDescription(product, lang, productDescriptions)}
           </p>
 
           {product.available ? (
