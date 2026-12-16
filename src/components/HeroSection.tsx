@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
+import { useLanguage } from '../i18n/useLanguage';
 import { EASE_EDITORIAL } from '../utils/motionTokens';
 import type { StoreWitaStatus } from '../utils/storeHours';
 
@@ -8,6 +9,9 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ storeStatus }: HeroSectionProps) {
+  const { t } = useLanguage();
+  const statusLabel = storeStatus.isOpen ? t.hero.openNow : t.hero.closedNow;
+
   return (
     <section
       id="beranda"
@@ -29,7 +33,7 @@ export function HeroSection({ storeStatus }: HeroSectionProps) {
                 }`}
                 aria-hidden="true"
               />
-              <span>{storeStatus.label}</span>
+              <span>{statusLabel}</span>
               <span className="text-[#F3E9D2]/40">·</span>
               <span className="tabular-nums text-[#F3E9D2]/75">
                 {storeStatus.currentWitaTime}
@@ -63,7 +67,7 @@ export function HeroSection({ storeStatus }: HeroSectionProps) {
               transition={{ duration: 0.65, ease: EASE_EDITORIAL, delay: 0.22 }}
               className="mt-7 border-t border-[#F3E9D2]/15 pt-5 text-sm leading-relaxed text-[#F3E9D2]/80"
             >
-              <p>{STORE_INFO.hoursLabel}</p>
+              <p>{t.hero.hoursDaily}</p>
               <p className="mt-1 text-[#F3E9D2]/70">{STORE_INFO.address}</p>
             </motion.div>
 
@@ -77,13 +81,13 @@ export function HeroSection({ storeStatus }: HeroSectionProps) {
                 href="#menu"
                 className="btn-press inline-flex items-center justify-center rounded-full bg-[#4C6B32] px-6 py-3 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
               >
-                Lihat menu
+                {t.hero.viewMenu}
               </a>
               <a
                 href="#paket-acara"
                 className="btn-press inline-flex items-center justify-center rounded-full border border-[#F3E9D2]/30 px-6 py-3 text-sm font-semibold text-[#F3E9D2] hover:bg-[#F3E9D2]/10"
               >
-                Hitung paket acara
+                {t.hero.calculatePackage}
               </a>
             </motion.div>
           </div>

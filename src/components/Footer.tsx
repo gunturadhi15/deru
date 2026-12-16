@@ -1,11 +1,14 @@
 import { Lock } from 'lucide-react';
 import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
+import { useLanguage } from '../i18n/useLanguage';
 
 interface FooterProps {
   onOpenAdmin: () => void;
 }
 
 export function Footer({ onOpenAdmin }: FooterProps) {
+  const { t } = useLanguage();
+
   return (
     <footer className="bg-[#1F2B18] text-[#F3E9D2]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -27,7 +30,7 @@ export function Footer({ onOpenAdmin }: FooterProps) {
                 </span>
               </p>
               <p className="mt-1 text-xs text-[#F3E9D2]/65">
-                {STORE_INFO.hoursLabel} · Denpasar Timur, Bali
+                {t.hero.hoursDaily} · {t.footer.baliLabel}
               </p>
             </div>
           </div>
@@ -37,19 +40,19 @@ export function Footer({ onOpenAdmin }: FooterProps) {
               href="#menu"
               className="rounded-full px-3 py-1.5 text-[#F3E9D2]/80 transition-colors hover:text-[#FFFDF7]"
             >
-              Menu
+              {t.nav.menu}
             </a>
             <a
               href="#paket-acara"
               className="rounded-full px-3 py-1.5 text-[#F3E9D2]/80 transition-colors hover:text-[#FFFDF7]"
             >
-              Paket acara
+              {t.nav.packages}
             </a>
             <a
               href="#pesanan"
               className="rounded-full px-3 py-1.5 text-[#F3E9D2]/80 transition-colors hover:text-[#FFFDF7]"
             >
-              Pesanan
+              {t.nav.order}
             </a>
             <button
               type="button"
@@ -57,7 +60,7 @@ export function Footer({ onOpenAdmin }: FooterProps) {
               className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#F3E9D2]/25 px-3.5 py-1.5 text-[#F3E9D2] hover:bg-[#F3E9D2]/10"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Dashboard Admin</span>
+              <span>{t.footer.adminBtn}</span>
             </button>
           </div>
         </div>

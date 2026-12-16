@@ -1,6 +1,7 @@
 import { Check, Clock, Copy, ExternalLink, MapPin, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { STORE_INFO } from '../data/deruData';
+import { useLanguage } from '../i18n/useLanguage';
 import type { StoreWitaStatus } from '../utils/storeHours';
 import { EditorialReveal } from './MotionPrimitives';
 
@@ -11,9 +12,12 @@ interface HoursLocationSectionProps {
 export function HoursLocationSection({
   storeStatus,
 }: HoursLocationSectionProps) {
+  const { t } = useLanguage();
   const [copiedField, setCopiedField] = useState<'address' | 'phone' | null>(
     null,
   );
+
+  const statusLabel = storeStatus.isOpen ? t.hero.openNow : t.hero.closedNow;
 
   async function handleCopy(text: string, field: 'address' | 'phone') {
     try {
@@ -40,7 +44,7 @@ export function HoursLocationSection({
               id="heading-jam-lokasi"
               className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-3xl"
             >
-              Jam &amp; Lokasi Gerai
+              {t.hoursLocation.title}
             </h2>
             <span className="inline-flex w-fit items-center gap-2 text-xs font-semibold text-[#24301F]">
               <span
@@ -49,7 +53,7 @@ export function HoursLocationSection({
                 }`}
                 aria-hidden="true"
               />
-              {storeStatus.label} · {storeStatus.currentWitaTime}
+              {statusLabel} · {storeStatus.currentWitaTime}
             </span>
           </div>
 
@@ -59,13 +63,13 @@ export function HoursLocationSection({
               <div>
                 <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
                   <Clock className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
-                  <span>Jam operasional</span>
+                  <span>{t.hoursLocation.hoursCardTitle}</span>
                 </div>
                 <p className="mt-3 text-base font-semibold text-[#24301F]">
-                  {STORE_INFO.hoursLabel}
+                  {t.hero.hoursDaily}
                 </p>
                 <p className="mt-1 text-xs text-[#5A6652]">
-                  Status buka/tutup otomatis mengikuti waktu WITA (Bali).
+                  {t.hoursLocation.hoursAutoNote}
                 </p>
               </div>
             </div>
@@ -75,7 +79,7 @@ export function HoursLocationSection({
               <div>
                 <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
                   <MapPin className="h-4 w-4 text-[#7A4A2B]" aria-hidden="true" />
-                  <span>Alamat gerai</span>
+                  <span>{t.hoursLocation.addressCardTitle}</span>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-[#24301F]">
                   {STORE_INFO.address}
@@ -89,7 +93,7 @@ export function HoursLocationSection({
                   rel="noopener noreferrer"
                   className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
-                  <span>Google Maps</span>
+                  <span>{t.hoursLocation.googleMaps}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
                 <button
@@ -100,12 +104,12 @@ export function HoursLocationSection({
                   {copiedField === 'address' ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-[#4C6B32]" aria-hidden="true" />
-                      <span>Tersalin</span>
+                      <span>{t.hoursLocation.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Salin alamat</span>
+                      <span>{t.hoursLocation.copyAddress}</span>
                     </>
                   )}
                 </button>
@@ -117,13 +121,13 @@ export function HoursLocationSection({
               <div>
                 <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
                   <MessageCircle className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
-                  <span>WhatsApp Gerai</span>
+                  <span>{t.hoursLocation.waCardTitle}</span>
                 </div>
                 <p className="tabular-nums mt-3 text-base font-bold text-[#7A4A2B]">
                   {STORE_INFO.whatsappDisplay}
                 </p>
                 <p className="mt-1 text-xs text-[#5A6652]">
-                  Untuk pesan minuman satuan maupun tanya paket acara.
+                  {t.hoursLocation.waNote}
                 </p>
               </div>
 
@@ -134,7 +138,7 @@ export function HoursLocationSection({
                   rel="noopener noreferrer"
                   className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
-                  <span>Chat WhatsApp</span>
+                  <span>{t.hoursLocation.chatWa}</span>
                 </a>
                 <button
                   type="button"
@@ -146,12 +150,12 @@ export function HoursLocationSection({
                   {copiedField === 'phone' ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-[#4C6B32]" aria-hidden="true" />
-                      <span>Tersalin</span>
+                      <span>{t.hoursLocation.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Salin nomor</span>
+                      <span>{t.hoursLocation.copyNumber}</span>
                     </>
                   )}
                 </button>

@@ -2,6 +2,8 @@ import { Minus, Plus, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { ASSETS_PATHS } from '../data/deruData';
+import { translateProductDescription } from '../i18n/translations';
+import { useLanguage } from '../i18n/useLanguage';
 import type { ProductItem } from '../types/deru';
 import { formatRupiah } from '../utils/formatters';
 import { TRANSITION_PANEL } from '../utils/motionTokens';
@@ -16,13 +18,6 @@ interface ProductDetailModalProps {
   ) => void;
 }
 
-const PREF_CHIPS = [
-  'Es normal',
-  'Es sedikit',
-  'Less sugar',
-  'Normal sugar',
-] as const;
-
 function ProductDetailPanel({
   product,
   onClose,
@@ -36,6 +31,7 @@ function ProductDetailPanel({
     noteTag?: string,
   ) => void;
 }) {
+  const { lang, t } = useLanguage();
   const [qty, setQty] = useState(1);
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
 
@@ -66,7 +62,7 @@ function ProductDetailPanel({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Tutup detail menu"
+        aria-label={t.detail.closeLabel}
         className="btn-press absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#1F2B18]/85 text-[#FFFDF7] hover:bg-[#1F2B18]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
@@ -90,7 +86,7 @@ function ProductDetailPanel({
 
         <div className="p-6">
           <span className="text-xs font-medium text-[#5A6652]">
-            {product.category}
+            {t.categories[product.category]}
           </span>
 
           <div className="mt-1 flex items-baseline justify-between gap-3">
@@ -106,17 +102,17 @@ function ProductDetailPanel({
           </div>
 
           <p className="mt-2 text-sm leading-relaxed text-[#5A6652]">
-            {product.description}
+            {translateProductDescription(product, lang)}
           </p>
 
           {product.available ? (
             <>
               <div className="mt-5 border-t border-[#24301F]/10 pt-4">
                 <p className="text-xs font-semibold text-[#24301F]">
-                  Catatan racikan (opsional)
+                  {t.detail.noteLabel}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
-                  {PREF_CHIPS.map((chip) => {
+                  {t.detail.chips.map((chip) => {
                     const active = selectedPrefs.includes(chip);
                     return (
                       <button
@@ -165,13 +161,13 @@ function ProductDetailPanel({
                   onClick={handleConfirm}
                   className="btn-press flex-1 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
-                  Tambah · {formatRupiah(product.price * qty)}
+                  {t.detail.addPrefix} · {formatRupiah(product.price * qty)}
                 </button>
               </div>
             </>
           ) : (
             <div className="mt-5 rounded-2xl border border-[#24301F]/10 bg-[#F6F1E6] p-4 text-center text-xs font-medium text-[#5A6652]">
-              Menu ini sedang habis dan belum bisa dipesan.
+              {t.detail.soldOutNotice}
             </div>
           )}
         </div>

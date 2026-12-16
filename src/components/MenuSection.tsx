@@ -2,6 +2,8 @@ import { ArrowUpDown, Minus, Plus, Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ASSETS_PATHS } from '../data/deruData';
+import { translateProductDescription } from '../i18n/translations';
+import { useLanguage } from '../i18n/useLanguage';
 import type { CartItem, ProductItem } from '../types/deru';
 import {
   type MenuFilterCategory,
@@ -41,6 +43,7 @@ export function MenuSection({
   onUpdateCartQuantity,
   onOpenDetail,
 }: MenuSectionProps) {
+  const { lang, t } = useLanguage();
   const [sortBy, setSortBy] = useState<SortOption>('default');
 
   const sortedProducts = useMemo(() => {
@@ -70,15 +73,14 @@ export function MenuSection({
               id="heading-menu"
               className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
             >
-              Pilihan{' '}
+              {t.menu.titleBefore}
               <span className="font-serif-accent text-3xl font-normal text-[#4C6B32] sm:text-[2.65rem]">
-                Menu
-              </span>{' '}
-              Deru
+                {t.menu.titleAccent}
+              </span>
+              {t.menu.titleAfter}
             </h2>
             <p className="mt-1.5 text-sm text-[#5A6652] sm:text-base">
-              Pilih varian favoritmu atau ketuk kartu untuk mengatur catatan
-              racikan.
+              {t.menu.subtitle}
             </p>
           </div>
 
@@ -87,8 +89,7 @@ export function MenuSection({
             aria-live="polite"
             className="tabular-nums text-xs font-medium text-[#5A6652] sm:text-sm"
           >
-            Menampilkan <strong className="text-[#24301F]">{sortedProducts.length}</strong> dari{' '}
-            {totalVisibleCount} menu
+            {t.menu.showingCount(sortedProducts.length, totalVisibleCount)}
           </p>
         </div>
       </EditorialReveal>
@@ -115,7 +116,7 @@ export function MenuSection({
                     : 'text-[#5A6652] hover:text-[#24301F]'
                 }`}
               >
-                <span>{category}</span>
+                <span>{t.categories[category]}</span>
                 {active ? (
                   <motion.span
                     layoutId="menu-tab-underline"
@@ -131,7 +132,7 @@ export function MenuSection({
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative w-full sm:w-64">
             <label htmlFor="cari-menu" className="sr-only">
-              Cari nama atau rasa minuman
+              {t.menu.searchPlaceholder}
             </label>
             <Search
               className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6652]"
@@ -144,14 +145,14 @@ export function MenuSection({
               onChange={(e) =>
                 onChangeFilter({ ...filter, query: e.target.value })
               }
-              placeholder="Cari menu atau rasa..."
+              placeholder={t.menu.searchPlaceholder}
               className="w-full rounded-full border border-[#24301F]/14 bg-[#FFFDF7] py-2 pr-9 pl-10 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:outline-none"
             />
             {filter.query.length > 0 ? (
               <button
                 type="button"
                 onClick={() => onChangeFilter({ ...filter, query: '' })}
-                aria-label="Hapus kata pencarian"
+                aria-label={t.menu.clearSearch}
                 className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#5A6652] hover:bg-[#F3E9D2] hover:text-[#24301F]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -161,7 +162,7 @@ export function MenuSection({
 
           <div className="relative">
             <label htmlFor="urutkan-menu" className="sr-only">
-              Urutkan menu
+              {t.menu.sortDefault}
             </label>
             <ArrowUpDown
               className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5A6652]"
@@ -173,9 +174,9 @@ export function MenuSection({
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="w-full appearance-none rounded-full border border-[#24301F]/14 bg-[#FFFDF7] py-2 pr-8 pl-9 text-xs font-semibold text-[#24301F] focus:border-[#4C6B32] focus:outline-none sm:w-auto"
             >
-              <option value="default">Urutan bawaan</option>
-              <option value="price_asc">Harga termurah</option>
-              <option value="price_desc">Harga termahal</option>
+              <option value="default">{t.menu.sortDefault}</option>
+              <option value="price_asc">{t.menu.sortAsc}</option>
+              <option value="price_desc">{t.menu.sortDesc}</option>
             </select>
           </div>
         </div>
@@ -185,23 +186,24 @@ export function MenuSection({
       {sortedProducts.length === 0 ? (
         <div className="editorial-card mt-8 rounded-3xl px-6 py-12 text-center">
           <p className="text-base font-semibold text-[#24301F]">
-            Menu tidak ditemukan
+            {t.menu.notFoundTitle}
           </p>
           <p className="mt-1 text-sm text-[#5A6652]">
-            Coba kata kunci lain atau pilih kategori Semua.
+            {t.menu.notFoundSubtitle}
           </p>
           <button
             type="button"
             onClick={() => onChangeFilter({ category: 'Semua', query: '' })}
             className="btn-press mt-4 rounded-full bg-[#4C6B32] px-5 py-2 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
           >
-            Tampilkan semua menu
+            {t.menu.showAll}
           </button>
         </div>
       ) : (
         <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {sortedProducts.map((product) => {
             const qty = getQuantityInCart(product.id);
+            const localizedDesc = translateProductDescription(product, lang);
             return (
               <article
                 key={product.id}
@@ -228,7 +230,7 @@ export function MenuSection({
                   />
                   {!product.available ? (
                     <span className="absolute top-3 right-3 rounded-full bg-[#1F2B18] px-3 py-1 text-xs font-semibold text-[#FFFDF7]">
-                      Habis
+                      {t.menu.soldOut}
                     </span>
                   ) : null}
                 </button>
@@ -236,7 +238,7 @@ export function MenuSection({
                 <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                   <div>
                     <span className="text-[11px] font-medium text-[#5A6652]">
-                      {product.category}
+                      {t.categories[product.category]}
                     </span>
 
                     <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -253,7 +255,7 @@ export function MenuSection({
                     </div>
 
                     <p className="mt-1.5 text-xs leading-relaxed text-[#5A6652] sm:text-sm">
-                      {product.description}
+                      {localizedDesc}
                     </p>
                   </div>
 
@@ -265,7 +267,7 @@ export function MenuSection({
                         aria-disabled="true"
                         className="w-full cursor-not-allowed rounded-full border border-[#24301F]/12 bg-[#F6F1E6] py-2 text-xs font-semibold text-[#5A6652]"
                       >
-                        Habis
+                        {t.menu.soldOut}
                       </button>
                     ) : qty === 0 ? (
                       <button
@@ -274,7 +276,7 @@ export function MenuSection({
                         className="btn-press inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#4C6B32]/30 bg-transparent py-2 text-xs font-semibold text-[#4C6B32] hover:border-[#4C6B32] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Tambah</span>
+                        <span>{t.menu.add}</span>
                       </button>
                     ) : (
                       <div className="flex w-full items-center justify-between rounded-full bg-[#F3E9D2] p-1">
@@ -289,7 +291,7 @@ export function MenuSection({
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                         <span className="tabular-nums text-xs font-bold text-[#24301F]">
-                          {qty} di pesanan
+                          {t.menu.inOrder(qty)}
                         </span>
                         <button
                           type="button"

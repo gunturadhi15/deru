@@ -13,6 +13,7 @@ import {
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
+import { useLanguage } from '../i18n/useLanguage';
 import type {
   CartItem,
   DeliveryMethod,
@@ -60,13 +61,6 @@ interface OrderSectionProps {
 
 type OrderTab = 'whatsapp' | 'grabfood' | 'web_sim';
 
-const QUICK_NOTES = [
-  'Es sedikit',
-  'Less sugar',
-  'Normal sugar',
-  'Es terpisah',
-] as const;
-
 export function OrderSection({
   products,
   cartItems,
@@ -78,6 +72,7 @@ export function OrderSection({
   onCreateSimulatedWebOrder,
   onUpdateSimulatedPaymentStatus,
 }: OrderSectionProps) {
+  const { t } = useLanguage();
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryMethod, setDeliveryMethod] =
@@ -224,10 +219,10 @@ export function OrderSection({
               id="heading-pesanan"
               className="text-2xl font-bold tracking-tight text-[#24301F] sm:text-4xl"
             >
-              Pesananmu
+              {t.order.title}
             </h2>
             <p className="mt-1.5 text-sm text-[#5A6652] sm:text-base">
-              Cek isi keranjang, isi data pemesan, lalu pilih cara pesan.
+              {t.order.subtitle}
             </p>
           </div>
 
@@ -238,7 +233,7 @@ export function OrderSection({
               className="btn-press inline-flex w-fit items-center gap-1.5 rounded-full border border-[#24301F]/15 bg-[#FFFDF7] px-3.5 py-1.5 text-xs font-semibold text-[#7A4A2B] hover:bg-[#F3E9D2]"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Kosongkan keranjang</span>
+              <span>{t.order.clearCart}</span>
             </button>
           ) : null}
         </div>
@@ -249,22 +244,22 @@ export function OrderSection({
         <div className="editorial-card rounded-3xl p-5 sm:p-7 lg:col-span-6">
           <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
             <ShoppingBag className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
-            <span>Keranjang minuman</span>
+            <span>{t.order.cartSection}</span>
           </div>
 
           {detailedItems.length === 0 ? (
             <div className="mt-5 rounded-2xl border border-dashed border-[#24301F]/18 bg-[#F6F1E6] px-5 py-10 text-center">
               <p className="text-sm font-semibold text-[#24301F]">
-                Keranjang masih kosong
+                {t.order.emptyTitle}
               </p>
               <p className="mt-1 text-xs text-[#5A6652]">
-                Pilih minuman di bagian Menu, lalu tekan tombol Tambah.
+                {t.order.emptySubtitle}
               </p>
               <a
                 href="#menu"
                 className="btn-press mt-4 inline-flex items-center justify-center rounded-full bg-[#4C6B32] px-5 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
               >
-                Pilih menu dulu
+                {t.order.pickMenuFirst}
               </a>
             </div>
           ) : (
@@ -286,7 +281,7 @@ export function OrderSection({
                           {product.name}
                         </p>
                         <p className="tabular-nums text-xs text-[#5A6652]">
-                          {formatRupiah(product.price)} / gelas
+                          {formatRupiah(product.price)} {t.order.perCup}
                         </p>
                       </div>
                     </div>
@@ -327,7 +322,7 @@ export function OrderSection({
 
               <div className="mt-4 flex items-center justify-between border-t border-[#24301F]/14 pt-4">
                 <span className="text-sm font-semibold text-[#24301F]">
-                  Total
+                  {t.order.total}
                 </span>
                 <span className="tabular-nums text-xl font-bold text-[#7A4A2B]">
                   {formatRupiah(totalAmount)}
@@ -339,7 +334,9 @@ export function OrderSection({
 
         {/* Kolom Kanan: Data Pemesan & Cara Pesan */}
         <div className="editorial-card rounded-3xl p-5 sm:p-7 lg:col-span-6">
-          <h3 className="text-sm font-bold text-[#24301F]">Data pemesan</h3>
+          <h3 className="text-sm font-bold text-[#24301F]">
+            {t.order.customerData}
+          </h3>
 
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -348,7 +345,7 @@ export function OrderSection({
                   htmlFor="nama-pemesan"
                   className="block text-xs font-semibold text-[#24301F]"
                 >
-                  Nama <span className="text-[#7A4A2B]">*</span>
+                  {t.order.nameLabel} <span className="text-[#7A4A2B]">*</span>
                 </label>
                 <input
                   id="nama-pemesan"
@@ -358,7 +355,7 @@ export function OrderSection({
                     setCustomerName(e.target.value);
                     if (nameError && e.target.value.trim()) setNameError(false);
                   }}
-                  placeholder="Nama kamu"
+                  placeholder={t.order.namePlaceholder}
                   className={`mt-1.5 w-full rounded-2xl border bg-[#F6F1E6] px-3.5 py-2.5 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:bg-[#FFFDF7] focus:outline-none ${
                     nameError
                       ? 'border-[#7A4A2B]'
@@ -367,7 +364,7 @@ export function OrderSection({
                 />
                 {nameError ? (
                   <p className="mt-1 text-xs font-medium text-[#7A4A2B]">
-                    Isi nama dulu sebelum mengirim pesanan.
+                    {t.order.nameRequiredError}
                   </p>
                 ) : null}
               </div>
@@ -377,7 +374,7 @@ export function OrderSection({
                   htmlFor="wa-pemesan"
                   className="block text-xs font-semibold text-[#24301F]"
                 >
-                  Nomor WhatsApp (opsional)
+                  {t.order.phoneLabel}
                 </label>
                 <input
                   id="wa-pemesan"
@@ -393,29 +390,32 @@ export function OrderSection({
 
             <div>
               <span className="block text-xs font-semibold text-[#24301F]">
-                Cara terima
+                {t.order.deliveryLabel}
               </span>
               <div className="mt-1.5 flex flex-wrap gap-2">
-                {(['Ambil di gerai', 'Diantar'] as DeliveryMethod[]).map(
-                  (method) => {
-                    const active = deliveryMethod === method;
-                    return (
-                      <button
-                        key={method}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setDeliveryMethod(method)}
-                        className={`btn-press rounded-full px-4 py-2 text-xs font-semibold ${
-                          active
-                            ? 'bg-[#1F2B18] text-[#FFFDF7]'
-                            : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F] hover:border-[#24301F]/30'
-                        }`}
-                      >
-                        {method}
-                      </button>
-                    );
-                  },
-                )}
+                {(
+                  [
+                    { value: 'Ambil di gerai', label: t.order.deliveryPickup },
+                    { value: 'Diantar', label: t.order.deliveryCourier },
+                  ] as const
+                ).map((method) => {
+                  const active = deliveryMethod === method.value;
+                  return (
+                    <button
+                      key={method.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setDeliveryMethod(method.value)}
+                      className={`btn-press rounded-full px-4 py-2 text-xs font-semibold ${
+                        active
+                          ? 'bg-[#1F2B18] text-[#FFFDF7]'
+                          : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F] hover:border-[#24301F]/30'
+                      }`}
+                    >
+                      {method.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -424,18 +424,18 @@ export function OrderSection({
                 htmlFor="catatan-pesanan"
                 className="block text-xs font-semibold text-[#24301F]"
               >
-                Catatan
+                {t.order.noteLabel}
               </label>
               <textarea
                 id="catatan-pesanan"
                 rows={2}
                 value={note}
                 onChange={(e) => onChangeNote(e.target.value)}
-                placeholder="Misal: es sedikit, manis normal, atau patokan alamat antar"
+                placeholder={t.order.notePlaceholder}
                 className="mt-1.5 w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] px-3.5 py-2 text-sm text-[#24301F] placeholder:text-[#5A6652]/70 focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {QUICK_NOTES.map((chip) => (
+                {t.detail.chips.map((chip) => (
                   <button
                     key={chip}
                     type="button"
@@ -449,21 +449,21 @@ export function OrderSection({
             </div>
           </div>
 
-          {/* Pilihan Cara Pesan: Baris Garis Bawah Tenang */}
+          {/* Pilihan Cara Pesan */}
           <div className="mt-6 border-t border-[#24301F]/10 pt-5">
             <span className="block text-xs font-bold text-[#24301F]">
-              Cara pesan
+              {t.order.orderMethodLabel}
             </span>
             <div
               role="tablist"
-              aria-label="Pilih cara pesan"
+              aria-label={t.order.orderMethodLabel}
               className="mt-3 flex flex-wrap gap-5 border-b border-[#24301F]/12"
             >
               {(
                 [
-                  { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
-                  { id: 'grabfood', label: 'GrabFood', icon: Store },
-                  { id: 'web_sim', label: 'Bayar di web (Simulasi)', icon: CreditCard },
+                  { id: 'whatsapp', label: t.order.tabWa, icon: MessageCircle },
+                  { id: 'grabfood', label: t.order.tabGrab, icon: Store },
+                  { id: 'web_sim', label: t.order.tabSim, icon: CreditCard },
                 ] as const
               ).map((tab) => {
                 const Icon = tab.icon;
@@ -498,12 +498,10 @@ export function OrderSection({
             {activeTab === 'whatsapp' ? (
               <div className="mt-4 rounded-2xl bg-[#F6F1E6] p-4">
                 <p className="text-xs font-medium text-[#5A6652]">
-                  Ringkasan pesan untuk WhatsApp Deru:
+                  {t.order.waPreviewIntro}
                 </p>
                 <pre className="mt-2 overflow-x-auto rounded-xl border border-[#24301F]/10 bg-[#FFFDF7] p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#24301F]">
-                  {orderRecords.length > 0
-                    ? waMessage
-                    : 'Tambahkan minuman ke keranjang terlebih dahulu untuk melihat format pesan.'}
+                  {orderRecords.length > 0 ? waMessage : t.order.waEmptyNotice}
                 </pre>
 
                 <a
@@ -519,27 +517,25 @@ export function OrderSection({
                   }`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Kirim pesanan lewat WhatsApp</span>
+                  <span>{t.order.waSendBtn}</span>
                 </a>
 
                 {waSentNotice ? (
                   <p className="mt-2 text-center text-xs font-medium text-[#4C6B32]">
-                    Pesanan dicatat berstatus &ldquo;baru&rdquo;. Lanjutkan
-                    konfirmasi di WhatsApp yang terbuka.
+                    {t.order.waSentFeedback}
                   </p>
                 ) : null}
               </div>
             ) : activeTab === 'grabfood' ? (
               <div className="mt-4 rounded-2xl bg-[#F6F1E6] p-4">
                 <p className="text-xs font-medium text-[#5A6652]">
-                  Nama gerai di GrabFood:
+                  {t.order.grabTitle}
                 </p>
                 <p className="mt-1.5 text-base font-bold text-[#24301F]">
                   {STORE_INFO.grabFoodName}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#5A6652]">
-                  Tautan langsung belum tersedia. Salin nama gerai di atas lalu
-                  cari di aplikasi GrabFood.
+                  {t.order.grabHelper}
                 </p>
                 <button
                   type="button"
@@ -549,12 +545,12 @@ export function OrderSection({
                   {copiedGrabFood ? (
                     <>
                       <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Nama gerai tersalin</span>
+                      <span>{t.order.grabCopied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" aria-hidden="true" />
-                      <span>Salin nama gerai</span>
+                      <span>{t.order.grabCopy}</span>
                     </>
                   )}
                 </button>
@@ -562,16 +558,11 @@ export function OrderSection({
             ) : (
               <div className="mt-4 rounded-2xl border border-[#7A4A2B]/20 bg-[#F6F1E6] p-4">
                 <p className="text-xs font-bold tracking-wide text-[#7A4A2B]">
-                  SIMULASI PEMBAYARAN — BUKAN TRANSAKSI ASLI
+                  {t.order.simBadge}
                 </p>
 
                 <p className="mt-2 text-xs leading-relaxed text-[#5A6652]">
-                  Tahap awal hanya simulasi tampilan alur bayar tanpa QR asli.
-                  Saat rilis pembayaran sungguhan, sistem memakai{' '}
-                  <strong className="text-[#24301F]">Midtrans</strong> atau{' '}
-                  <strong className="text-[#24301F]">Xendit</strong> dengan
-                  kunci rahasia hanya di server dan status lunas dipastikan
-                  lewat webhook.
+                  {t.order.simNotice}
                 </p>
 
                 <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#24301F]/22 bg-[#FFFDF7] px-4 py-5 text-center">
@@ -580,7 +571,7 @@ export function OrderSection({
                     aria-hidden="true"
                   />
                   <p className="mt-2 text-xs font-semibold text-[#24301F]">
-                    Area Ilustrasi Simulasi (Tanpa QR Asli)
+                    {t.order.simQrArea}
                   </p>
                   <p className="tabular-nums mt-0.5 text-sm font-bold text-[#7A4A2B]">
                     {activeSimulatedOrder
@@ -601,13 +592,13 @@ export function OrderSection({
                     }`}
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
-                    <span>Buat pesanan simulasi</span>
+                    <span>{t.order.simCreateBtn}</span>
                   </button>
                 ) : (
                   <div className="mt-4 rounded-2xl bg-[#FFFDF7] p-3.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-[#5A6652]">
-                        Kode simulasi:
+                        {t.order.simCodeLabel}
                       </span>
                       <span className="tabular-nums font-bold text-[#24301F]">
                         {activeSimulatedOrder.id}
@@ -615,7 +606,7 @@ export function OrderSection({
                     </div>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       <span className="font-medium text-[#5A6652]">
-                        Status simulasi:
+                        {t.order.simStatusLabel}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
@@ -624,7 +615,9 @@ export function OrderSection({
                             : 'bg-[#F3E9D2] text-[#7A4A2B]'
                         }`}
                       >
-                        {activeSimulatedOrder.simStatus}
+                        {activeSimulatedOrder.simStatus === 'lunas'
+                          ? t.order.simStatusPaid
+                          : t.order.simStatusWaiting}
                       </span>
                     </div>
 
@@ -635,7 +628,7 @@ export function OrderSection({
                           onClick={handleMarkSimulatedPaid}
                           className="btn-press flex-1 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                         >
-                          Simulasikan lunas (demo)
+                          {t.order.simMarkPaidBtn}
                         </button>
                       ) : null}
                       <button
@@ -643,7 +636,7 @@ export function OrderSection({
                         onClick={() => setActiveSimulatedOrder(null)}
                         className="btn-press rounded-full border border-[#24301F]/15 bg-[#F6F1E6] px-4 py-2 text-xs font-semibold text-[#24301F]"
                       >
-                        Buat simulasi baru
+                        {t.order.simResetBtn}
                       </button>
                     </div>
                   </div>

@@ -10,6 +10,8 @@ import { MenuSection } from './components/MenuSection';
 import { OrderSection } from './components/OrderSection';
 import { PackageCalculatorSection } from './components/PackageCalculatorSection';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { LanguageProvider } from './i18n/LanguageProvider';
+import { useLanguage } from './i18n/useLanguage';
 import {
   authenticateAdmin,
   createOrderRecord,
@@ -43,7 +45,8 @@ function isAdminPath(pathname: string): boolean {
   return pathname.replace(/\/+$/, '') === '/admin';
 }
 
-export default function App() {
+function DeruAppContent() {
+  const { t } = useLanguage();
   const [routeAdmin, setRouteAdmin] = useState<boolean>(() =>
     typeof window !== 'undefined'
       ? isAdminPath(window.location.pathname)
@@ -259,87 +262,97 @@ export default function App() {
     document.getElementById('pesanan')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  if (routeAdmin) {
+    return (
+      <AdminPage
+        isAuthenticated={adminAuth}
+        onLogin={handleAdminLogin}
+        onLogout={handleAdminLogout}
+        onBackToStore={navigateToStore}
+        products={products}
+        onSaveProduct={handleSaveProduct}
+        onDeleteProduct={handleDeleteProduct}
+        onResetProducts={handleResetProducts}
+        orders={adminAuth ? orders : []}
+        onUpdateOrderStatus={handleUpdateOrderStatus}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F6F1E6] text-[#24301F]">
+      <a
+        href="#konten-utama"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#4C6B32] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {t.skipToContent}
+      </a>
+
+      <Header
+        cartCount={cartCount}
+        onOpenCartDrawer={() => setCartDrawerOpen(true)}
+      />
+
+      <main id="konten-utama">
+        <HeroSection storeStatus={storeStatus} />
+
+        <MenuSection
+          filteredProducts={filteredProducts}
+          totalVisibleCount={visibleProducts.length}
+          filter={filter}
+          onChangeFilter={setFilter}
+          cartItems={cartItems}
+          onAddToCart={(id) => handleAddToCart(id)}
+          onUpdateCartQuantity={handleUpdateCartQuantity}
+          onOpenDetail={(product) => setDetailProduct(product)}
+        />
+
+        <PackageCalculatorSection products={products} />
+
+        <OrderSection
+          products={products}
+          cartItems={cartItems}
+          note={orderNote}
+          onChangeNote={setOrderNote}
+          onUpdateCartQuantity={handleUpdateCartQuantity}
+          onClearCart={handleClearCart}
+          onRecordWhatsAppOrder={handleRecordWhatsAppOrder}
+          onCreateSimulatedWebOrder={handleCreateSimulatedWebOrder}
+          onUpdateSimulatedPaymentStatus={handleUpdateSimulatedPaymentStatus}
+        />
+
+        <HoursLocationSection storeStatus={storeStatus} />
+      </main>
+
+      <Footer onOpenAdmin={navigateToAdmin} />
+
+      <CartDrawer
+        open={cartDrawerOpen}
+        onClose={() => setCartDrawerOpen(false)}
+        products={products}
+        cartItems={cartItems}
+        onUpdateCartQuantity={handleUpdateCartQuantity}
+        onClearCart={handleClearCart}
+        onProceedToOrder={scrollToOrderSection}
+      />
+
+      <ProductDetailModal
+        product={detailProduct}
+        onClose={() => setDetailProduct(null)}
+        onAddProductWithNote={(id, qty, tag) =>
+          handleAddToCart(id, qty, tag)
+        }
+      />
+    </div>
+  );
+}
+
+export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      {routeAdmin ? (
-        <AdminPage
-          isAuthenticated={adminAuth}
-          onLogin={handleAdminLogin}
-          onLogout={handleAdminLogout}
-          onBackToStore={navigateToStore}
-          products={products}
-          onSaveProduct={handleSaveProduct}
-          onDeleteProduct={handleDeleteProduct}
-          onResetProducts={handleResetProducts}
-          orders={adminAuth ? orders : []}
-          onUpdateOrderStatus={handleUpdateOrderStatus}
-        />
-      ) : (
-        <div className="min-h-screen bg-[#F6F1E6] text-[#24301F]">
-          <a
-            href="#konten-utama"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#4C6B32] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-          >
-            Langsung ke konten utama
-          </a>
-
-          <Header
-            cartCount={cartCount}
-            onOpenCartDrawer={() => setCartDrawerOpen(true)}
-          />
-
-          <main id="konten-utama">
-            <HeroSection storeStatus={storeStatus} />
-
-            <MenuSection
-              filteredProducts={filteredProducts}
-              totalVisibleCount={visibleProducts.length}
-              filter={filter}
-              onChangeFilter={setFilter}
-              cartItems={cartItems}
-              onAddToCart={(id) => handleAddToCart(id)}
-              onUpdateCartQuantity={handleUpdateCartQuantity}
-              onOpenDetail={(product) => setDetailProduct(product)}
-            />
-
-            <PackageCalculatorSection products={products} />
-
-            <OrderSection
-              products={products}
-              cartItems={cartItems}
-              note={orderNote}
-              onChangeNote={setOrderNote}
-              onUpdateCartQuantity={handleUpdateCartQuantity}
-              onClearCart={handleClearCart}
-              onRecordWhatsAppOrder={handleRecordWhatsAppOrder}
-              onCreateSimulatedWebOrder={handleCreateSimulatedWebOrder}
-              onUpdateSimulatedPaymentStatus={handleUpdateSimulatedPaymentStatus}
-            />
-
-            <HoursLocationSection storeStatus={storeStatus} />
-          </main>
-
-          <Footer onOpenAdmin={navigateToAdmin} />
-
-          <CartDrawer
-            open={cartDrawerOpen}
-            onClose={() => setCartDrawerOpen(false)}
-            products={products}
-            cartItems={cartItems}
-            onUpdateCartQuantity={handleUpdateCartQuantity}
-            onClearCart={handleClearCart}
-            onProceedToOrder={scrollToOrderSection}
-          />
-
-          <ProductDetailModal
-            product={detailProduct}
-            onClose={() => setDetailProduct(null)}
-            onAddProductWithNote={(id, qty, tag) =>
-              handleAddToCart(id, qty, tag)
-            }
-          />
-        </div>
-      )}
+      <LanguageProvider>
+        <DeruAppContent />
+      </LanguageProvider>
     </MotionConfig>
   );
 }

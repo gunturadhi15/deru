@@ -7,7 +7,9 @@ import {
 } from 'motion/react';
 import { useState } from 'react';
 import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
+import { useLanguage } from '../i18n/useLanguage';
 import { EASE_EDITORIAL } from '../utils/motionTokens';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface HeaderProps {
   cartCount: number;
@@ -15,21 +17,22 @@ interface HeaderProps {
   onNavigateHome?: () => void;
 }
 
-const NAV_LINKS = [
-  { href: '#menu', label: 'Menu' },
-  { href: '#paket-acara', label: 'Paket acara' },
-  { href: '#pesanan', label: 'Pesanan' },
-  { href: '#jam-lokasi', label: 'Jam & lokasi' },
-] as const;
-
 export function Header({
   cartCount,
   onOpenCartDrawer,
   onNavigateHome,
 }: HeaderProps) {
+  const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
+
+  const navLinks = [
+    { href: '#menu', label: t.nav.menu },
+    { href: '#paket-acara', label: t.nav.packages },
+    { href: '#pesanan', label: t.nav.order },
+    { href: '#jam-lokasi', label: t.nav.hoursLocation },
+  ] as const;
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const next = latest > 48;
@@ -60,7 +63,7 @@ export function Header({
               setMobileMenuOpen(false);
               onNavigateHome?.();
             }}
-            className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-2 focus-visible:outline-[#F3E9D2]"
+            className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 focus-visible:outline-[#F3E9D2] sm:gap-2.5 sm:pr-2"
           >
             <img
               src={ASSETS_PATHS.logo}
@@ -75,36 +78,38 @@ export function Header({
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden items-center gap-7 md:flex"
+            className="hidden items-center gap-6 lg:flex"
           >
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-[#F3E9D2]/78 transition-colors duration-200 hover:text-[#FFFDF7]"
+                className="text-sm font-medium whitespace-nowrap text-[#F3E9D2]/78 transition-colors duration-200 hover:text-[#FFFDF7]"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <LanguageSwitcher />
+
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenCartDrawer();
               }}
-              className={`btn-press inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold sm:px-4 sm:text-sm ${
+              className={`btn-press inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold sm:gap-2 sm:px-4 sm:text-sm ${
                 cartCount > 0
                   ? 'bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]'
                   : 'border border-[#F3E9D2]/25 bg-transparent text-[#F3E9D2] hover:bg-[#F3E9D2]/10'
               }`}
             >
               <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Pesanan</span>
+              <span>{t.nav.order}</span>
               <span
-                aria-label={`${cartCount} item di pesanan`}
+                aria-label={`${cartCount}`}
                 className="tabular-nums text-xs opacity-90"
               >
                 ({cartCount})
@@ -115,8 +120,8 @@ export function Header({
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              className="btn-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F3E9D2]/25 text-[#F3E9D2] md:hidden"
+              aria-label={mobileMenuOpen ? t.nav.closeNav : t.nav.openNav}
+              className="btn-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F3E9D2]/25 text-[#F3E9D2] lg:hidden"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -135,12 +140,12 @@ export function Header({
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-              className={`overflow-hidden border-t border-[#F3E9D2]/12 md:hidden ${
+              className={`overflow-hidden border-t border-[#F3E9D2]/12 lg:hidden ${
                 scrolled ? 'rounded-b-3xl' : ''
               }`}
             >
               <ul className="flex flex-col gap-1 px-4 py-3">
-                {NAV_LINKS.map((link) => (
+                {navLinks.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}

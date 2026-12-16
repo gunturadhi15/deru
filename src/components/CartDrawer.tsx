@@ -2,6 +2,7 @@ import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { ASSETS_PATHS } from '../data/deruData';
+import { useLanguage } from '../i18n/useLanguage';
 import type { CartItem, ProductItem } from '../types/deru';
 import { formatRupiah } from '../utils/formatters';
 import { TRANSITION_PANEL } from '../utils/motionTokens';
@@ -25,6 +26,8 @@ export function CartDrawer({
   onClearCart,
   onProceedToOrder,
 }: CartDrawerProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -40,7 +43,11 @@ export function CartDrawer({
     for (const item of cartItems) {
       const p = products.find((prod) => prod.id === item.productId);
       if (!p || !p.visible || !p.available) continue;
-      out.push({ product: p, quantity: item.quantity, subtotal: p.price * item.quantity });
+      out.push({
+        product: p,
+        quantity: item.quantity,
+        subtotal: p.price * item.quantity,
+      });
     }
     return out;
   }, [cartItems, products]);
@@ -57,7 +64,7 @@ export function CartDrawer({
           className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
           aria-modal="true"
-          aria-label="Ringkasan keranjang pesanan"
+          aria-label={t.cart.title}
         >
           <motion.div
             initial={{ opacity: 0 }}
@@ -79,13 +86,13 @@ export function CartDrawer({
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="h-4 w-4 text-[#F3E9D2]" aria-hidden="true" />
                 <h2 className="text-base font-bold text-[#FFFDF7]">
-                  Keranjang Pesanan
+                  {t.cart.title}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Tutup keranjang"
+                aria-label={t.cart.closeLabel}
                 className="btn-press flex h-8 w-8 items-center justify-center rounded-full border border-[#F3E9D2]/20 text-[#F3E9D2] hover:bg-[#F3E9D2]/10"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -96,10 +103,10 @@ export function CartDrawer({
               {detailedItems.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="text-sm font-bold text-[#24301F]">
-                    Keranjang masih kosong
+                    {t.cart.emptyTitle}
                   </p>
                   <p className="mt-1 max-w-xs text-xs text-[#5A6652]">
-                    Pilih minuman dari bagian Menu untuk mulai memesan.
+                    {t.cart.emptySubtitle}
                   </p>
                 </div>
               ) : (
@@ -160,7 +167,7 @@ export function CartDrawer({
               <div className="border-t border-[#24301F]/10 bg-[#F6F1E6] p-6">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#5A6652]">
-                    Total pesanan
+                    {t.cart.totalLabel}
                   </span>
                   <span className="tabular-nums text-xl font-bold text-[#7A4A2B]">
                     {formatRupiah(totalAmount)}
@@ -171,7 +178,7 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={onClearCart}
-                    aria-label="Kosongkan keranjang"
+                    aria-label={t.cart.clearLabel}
                     className="btn-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#24301F]/15 bg-[#FFFDF7] text-[#7A4A2B] hover:bg-[#F3E9D2]"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -184,7 +191,7 @@ export function CartDrawer({
                     }}
                     className="btn-press inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                   >
-                    <span>Lanjut ke Pemesanan</span>
+                    <span>{t.cart.proceed}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
