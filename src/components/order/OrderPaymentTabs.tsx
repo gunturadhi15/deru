@@ -362,17 +362,25 @@ export function OrderPaymentTabs({
                 <span className="font-medium text-[#5A6652]">
                   {t.order.simStatusLabel}
                 </span>
-                <span className="rounded-full bg-[#F3E9D2] px-2.5 py-0.5 font-semibold text-[#7A4A2B]">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                    webOrderResult.isDemoSimulated
+                      ? 'bg-[#4C6B32]/15 text-[#4C6B32]'
+                      : 'bg-[#F3E9D2] text-[#7A4A2B]'
+                  }`}
+                >
                   {webOrderResult.isDemoSimulated
-                    ? 'simulasi dibayar · menunggu verifikasi admin'
+                    ? 'lunas (simulasi QR)'
                     : webOrderResult.hasProof
                       ? 'menunggu verifikasi'
-                      : 'belum bayar'}
+                      : 'pending (belum bayar)'}
                 </span>
               </div>
               <p className="mt-2 text-[11px] text-[#5A6652]">
                 {webOrderResult.savedToSupabase
-                  ? 'Pesanan tercatat di Deru Admin dan siap dikonfirmasi oleh pemilik/staf.'
+                  ? webOrderResult.isDemoSimulated
+                    ? 'Pesanan tercatat di Deru Admin dengan status Lunas (simulasi QR) dan siap diproses.'
+                    : 'Pesanan tercatat di Deru Admin dan siap dikonfirmasi oleh pemilik/staf.'
                   : 'Mode lokal: pesanan dibuat tanpa koneksi Supabase aktif.'}
               </p>
               <button

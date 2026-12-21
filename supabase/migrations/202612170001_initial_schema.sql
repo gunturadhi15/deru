@@ -771,7 +771,10 @@ begin
     );
   end loop;
 
+  -- Mode prototype: bayar QR di web ('simulation://demo-paid') langsung lunas.
+  -- Hapus cabang 'simulation://demo-paid' ini saat payment gateway asli (webhook) aktif.
   v_status_bayar := case
+    when p_metode = 'web' and v_clean_proof = 'simulation://demo-paid' then 'lunas'
     when p_metode = 'web' and length(v_clean_proof) > 0 then 'menunggu_verifikasi'
     else 'belum_bayar'
   end;
@@ -787,7 +790,10 @@ begin
       jsonb_build_object(
         'status', 'baru',
         'waktu', now(),
-        'oleh', 'pelanggan'
+        'oleh', case
+          when v_status_bayar = 'lunas' then 'pelanggan (QR simulasi lunas)'
+          else 'pelanggan'
+        end
       )
     )
   )

@@ -66,7 +66,7 @@ export function OrderSection({
   );
   const [waReceipt, setWaReceipt] = useState<WhatsAppOrderReceipt | null>(null);
   const [proofPath, setProofPath] = useState('');
-  const [demoPaid, setDemoPaid] = useState(false);
+  const [demoPaid, setDemoPaid] = useState(true);
   const [uploadingProof, setUploadingProof] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -234,7 +234,7 @@ export function OrderSection({
         savedToSupabase: res.savedToSupabase,
       });
       setProofPath('');
-      setDemoPaid(false);
+      setDemoPaid(true);
       onClearCart();
       onChangeNote('');
     } catch (err) {
@@ -448,7 +448,7 @@ export function OrderSection({
             onResetWebOrder={() => {
               setWebOrderResult(null);
               setProofPath('');
-              setDemoPaid(false);
+              setDemoPaid(true);
             }}
           />
         </div>
