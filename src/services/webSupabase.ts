@@ -128,7 +128,7 @@ export async function fetchPublicStorefront(): Promise<PublicStorefrontSnapshot>
   const activeCategoryIds = new Set(categories.map((c) => c.id));
 
   const products: ProductRow[] = (prodRes.data ?? [])
-    .filter((p) => activeCategoryIds.size === 0 || activeCategoryIds.has(p.category_id))
+    .filter((p) => activeCategoryIds.has(p.category_id))
     .map((p) => ({
       id: p.id,
       nama: p.nama,

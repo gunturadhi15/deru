@@ -1,4 +1,8 @@
-import { ASSETS_PATHS, type StoreSettingsRow } from '../shared';
+import {
+  ASSETS_PATHS,
+  sanitizeSafeUrl,
+  type StoreSettingsRow,
+} from '../shared';
 import { ExternalLink, Lock } from 'lucide-react';
 import { useLanguage } from '../i18n/useLanguage';
 import { formatStoreHoursLabel } from '../utils/storeDisplay';
@@ -9,7 +13,16 @@ interface FooterProps {
 
 export function Footer({ storeSettings }: FooterProps) {
   const { lang, t } = useLanguage();
-  const adminUrl = (import.meta.env.VITE_ADMIN_URL as string | undefined) || '';
+  const adminUrl = sanitizeSafeUrl(
+    import.meta.env.VITE_ADMIN_URL as string | undefined,
+    { allowRelative: true, autoHttps: true },
+  );
+  const instagramUrl = sanitizeSafeUrl(storeSettings.sosmed.instagram, {
+    autoHttps: true,
+  });
+  const tiktokUrl = sanitizeSafeUrl(storeSettings.sosmed.tiktok, {
+    autoHttps: true,
+  });
 
   const hoursLabel = formatStoreHoursLabel(
     lang,
@@ -70,9 +83,9 @@ export function Footer({ storeSettings }: FooterProps) {
               {t.nav.order}
             </a>
 
-            {storeSettings.sosmed.instagram ? (
+            {instagramUrl ? (
               <a
-                href={storeSettings.sosmed.instagram}
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[#F3E9D2]/80 hover:text-[#FFFDF7]"
@@ -82,9 +95,9 @@ export function Footer({ storeSettings }: FooterProps) {
               </a>
             ) : null}
 
-            {storeSettings.sosmed.tiktok ? (
+            {tiktokUrl ? (
               <a
-                href={storeSettings.sosmed.tiktok}
+                href={tiktokUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[#F3E9D2]/80 hover:text-[#FFFDF7]"

@@ -53,7 +53,7 @@ export function resolveCartDetails(
     detailedItems.push({
       entry: {
         ...entry,
-        ukuranLabel: normalizedSizeLabel ?? entry.ukuranLabel,
+        ukuranLabel: normalizedSizeLabel,
         unitPrice,
       },
       product,
@@ -85,15 +85,21 @@ export function loadStoredCart(): CartEntry[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is CartEntry =>
-        Boolean(item) &&
-        typeof item === 'object' &&
-        typeof (item as CartEntry).cartKey === 'string' &&
-        typeof (item as CartEntry).productId === 'string' &&
-        typeof (item as CartEntry).quantity === 'number' &&
-        (item as CartEntry).quantity > 0,
-    );
+    return parsed
+      .filter(
+        (item): item is CartEntry =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as CartEntry).cartKey === 'string' &&
+          typeof (item as CartEntry).productId === 'string' &&
+          typeof (item as CartEntry).quantity === 'number' &&
+          Number.isFinite((item as CartEntry).quantity) &&
+          (item as CartEntry).quantity > 0,
+      )
+      .map((item) => ({
+        ...item,
+        quantity: Math.min(1000, Math.max(1, Math.floor(item.quantity))),
+      }));
   } catch {
     return [];
   }

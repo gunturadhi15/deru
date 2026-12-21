@@ -1,5 +1,6 @@
 import {
   ASSETS_PATHS,
+  sanitizeSafeUrl,
   type BannerRow,
   type StoreSettingsRow,
   type StoreWitaStatus,
@@ -214,12 +215,16 @@ export function HeroSection({
                   </div>
                 </div>
               );
-              if (!banner.tautan) return <div key={banner.id}>{card}</div>;
-              const isExternal = /^https?:\/\//i.test(banner.tautan);
+              const safeHref = sanitizeSafeUrl(banner.tautan, {
+                allowRelative: true,
+                autoHttps: true,
+              });
+              if (!safeHref) return <div key={banner.id}>{card}</div>;
+              const isExternal = /^https?:\/\//i.test(safeHref);
               return (
                 <a
                   key={banner.id}
-                  href={banner.tautan}
+                  href={safeHref}
                   target={isExternal ? '_blank' : undefined}
                   rel={isExternal ? 'noopener noreferrer' : undefined}
                 >

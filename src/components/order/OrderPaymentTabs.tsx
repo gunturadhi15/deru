@@ -1,4 +1,8 @@
-import { formatRupiah, type StoreSettingsRow } from '../../shared';
+import {
+  formatRupiah,
+  sanitizeSafeUrl,
+  type StoreSettingsRow,
+} from '../../shared';
 import {
   Check,
   CheckCircle2,
@@ -85,6 +89,9 @@ export function OrderPaymentTabs({
   const { t } = useLanguage();
   const showWebReceipt = Boolean(webOrderResult) && !hasItems;
   const isSimulatedPaid = Boolean(proofPath) || demoPaid;
+  const safeGrabFoodUrl = sanitizeSafeUrl(storeSettings.grabfood_url, {
+    autoHttps: true,
+  });
 
   return (
     <div className="mt-6 border-t border-[#24301F]/10 pt-5">
@@ -152,6 +159,7 @@ export function OrderPaymentTabs({
             rel="noopener noreferrer"
             onClick={onWhatsAppClick}
             aria-disabled={!hasItems || submittingOrder}
+            tabIndex={!hasItems || submittingOrder ? -1 : undefined}
             className={`btn-press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${
               hasItems && !submittingOrder
                 ? 'bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]'
@@ -204,9 +212,9 @@ export function OrderPaymentTabs({
               )}
             </button>
 
-            {storeSettings.grabfood_url ? (
+            {safeGrabFoodUrl ? (
               <a
-                href={storeSettings.grabfood_url}
+                href={safeGrabFoodUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#24301F]/20 bg-[#FFFDF7] px-4 py-2.5 text-xs font-semibold text-[#24301F]"

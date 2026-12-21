@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { ServerResponse } from 'node:http';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -52,8 +53,7 @@ export default async function handler(
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const randomTag = Math.random().toString(36).slice(2, 8);
-    const objectPath = `orders/${Date.now()}-${randomTag}.jpg`;
+    const objectPath = `orders/${Date.now()}-${randomUUID()}.jpg`;
 
     const { data, error } = await supabaseAdmin.storage
       .from('payment-proofs')
@@ -72,8 +72,14 @@ export default async function handler(
       signedUrl: data.signedUrl,
     });
   } catch (err) {
-    sendJson(res, 500, {
-      error: err instanceof Error ? err.message : 'Kesalahan server.',
+    const status = err instanceof SyntaxError ? 400 : 500;
+    sendJson(res, status, {
+      error:
+        err instanceof SyntaxError
+          ? 'Format permintaan JSON tidak valid.'
+          : err instanceof Error
+            ? err.message
+            : 'Kesalahan server.',
     });
   }
 }

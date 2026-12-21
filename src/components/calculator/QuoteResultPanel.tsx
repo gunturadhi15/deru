@@ -17,6 +17,7 @@ interface QuoteResultPanelProps {
   waHref: string;
   onInquiryClick: (e: MouseEvent<HTMLAnchorElement>) => void;
   onTurnstileChange: (token: string) => void;
+  turnstileResetKey?: number;
   quoteStatusText: string;
   quoteErrorText: string;
 }
@@ -37,6 +38,7 @@ export function QuoteResultPanel({
   waHref,
   onInquiryClick,
   onTurnstileChange,
+  turnstileResetKey = 0,
   quoteStatusText,
   quoteErrorText,
 }: QuoteResultPanelProps) {
@@ -116,7 +118,11 @@ export function QuoteResultPanel({
           {t.calculator.disclaimer}
         </p>
 
-        <TurnstileBox theme="dark" onTokenChange={onTurnstileChange} />
+        <TurnstileBox
+          theme="dark"
+          resetSignal={turnstileResetKey}
+          onTokenChange={onTurnstileChange}
+        />
 
         {canSendInquiry && !submittingQuote ? (
           <a

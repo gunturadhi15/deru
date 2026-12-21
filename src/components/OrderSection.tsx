@@ -70,6 +70,7 @@ export function OrderSection({
   const [uploadingProof, setUploadingProof] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [webOrderResult, setWebOrderResult] = useState<WebOrderReceipt | null>(
     null,
   );
@@ -169,6 +170,7 @@ export function OrderSection({
       })
       .finally(() => {
         setSubmittingOrder(false);
+        if (getTurnstileSiteKey()) setTurnstileResetKey((k) => k + 1);
       });
   }
 
@@ -243,6 +245,7 @@ export function OrderSection({
       );
     } finally {
       setSubmittingOrder(false);
+      if (getTurnstileSiteKey()) setTurnstileResetKey((k) => k + 1);
     }
   }
 
@@ -303,6 +306,7 @@ export function OrderSection({
                 <input
                   id="nama-pemesan"
                   type="text"
+                  maxLength={100}
                   value={customerName}
                   onChange={(e) => {
                     setCustomerName(e.target.value);
@@ -333,6 +337,7 @@ export function OrderSection({
                   id="wa-pemesan"
                   type="tel"
                   inputMode="tel"
+                  maxLength={30}
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="08xxxxxxxxxx"
@@ -382,6 +387,7 @@ export function OrderSection({
               <textarea
                 id="catatan-pesanan"
                 rows={2}
+                maxLength={500}
                 value={note}
                 onChange={(e) => onChangeNote(e.target.value)}
                 placeholder={t.order.notePlaceholder}
@@ -421,7 +427,11 @@ export function OrderSection({
             onChange={setHoneypot}
           />
 
-          <TurnstileBox theme="light" onTokenChange={setTurnstileToken} />
+          <TurnstileBox
+            theme="light"
+            resetSignal={turnstileResetKey}
+            onTokenChange={setTurnstileToken}
+          />
 
           <OrderPaymentTabs
             activeTab={activeTab}

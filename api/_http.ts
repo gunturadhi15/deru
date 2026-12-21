@@ -8,11 +8,18 @@ export type RequestWithBody = IncomingMessage & { body?: unknown };
 export async function readJsonBody(
   req: RequestWithBody,
 ): Promise<Record<string, unknown>> {
-  if (req.body && typeof req.body === 'object') {
-    return req.body as Record<string, unknown>;
-  }
-  if (typeof req.body === 'string') {
-    return JSON.parse(req.body) as Record<string, unknown>;
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'object' && !Array.isArray(req.body)) {
+      return req.body as Record<string, unknown>;
+    }
+    if (typeof req.body === 'string') {
+      const parsed = JSON.parse(req.body) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new SyntaxError('Body JSON harus berupa objek.');
+      }
+      return parsed as Record<string, unknown>;
+    }
+    throw new SyntaxError('Format body JSON tidak valid.');
   }
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
@@ -20,7 +27,11 @@ export async function readJsonBody(
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   if (!raw) return {};
-  return JSON.parse(raw) as Record<string, unknown>;
+  const parsed = JSON.parse(raw) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new SyntaxError('Body JSON harus berupa objek.');
+  }
+  return parsed as Record<string, unknown>;
 }
 
 /**
@@ -45,7 +56,7 @@ export async function verifyTurnstileToken(token: string): Promise<{
   status?: number;
   error?: string;
 }> {
-  const secret = process.env.TURNSTILE_SECRET_KEY || '';
+  const secret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
   if (!secret) return { ok: true, skipped: true };
   if (!token) {
     return {
@@ -63,7 +74,9 @@ export async function verifyTurnstileToken(token: string): Promise<{
     'https://challenges.cloudflare.com/turnstile/v0/siteverify',
     { method: 'POST', body: form },
   );
-  const result = (await resp.json()) as { success?: boolean };
+  const result = (await resp.json().catch(() => ({}))) as {
+    success?: boolean;
+  };
   if (!resp.ok || !result.success) {
     return {
       ok: false,

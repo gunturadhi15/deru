@@ -36,8 +36,14 @@ export default async function handler(
       turnstile.skipped ? { ok: true, skipped: true } : { ok: true },
     );
   } catch (err) {
-    sendJson(res, 500, {
-      error: err instanceof Error ? err.message : 'Kesalahan server.',
+    const status = err instanceof SyntaxError ? 400 : 500;
+    sendJson(res, status, {
+      error:
+        err instanceof SyntaxError
+          ? 'Format permintaan JSON tidak valid.'
+          : err instanceof Error
+            ? err.message
+            : 'Kesalahan server.',
     });
   }
 }

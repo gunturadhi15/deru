@@ -15,6 +15,7 @@ declare global {
         },
       ) => string;
       remove?: (widgetId: string) => void;
+      reset?: (widgetId: string) => void;
     };
   }
 }
@@ -24,20 +25,31 @@ const TURNSTILE_SCRIPT_ID = 'cf-turnstile-script';
 interface TurnstileBoxProps {
   onTokenChange: (token: string) => void;
   theme?: 'light' | 'dark';
+  resetSignal?: number;
 }
 
 export function TurnstileBox({
   onTokenChange,
   theme = 'light',
+  resetSignal = 0,
 }: TurnstileBoxProps) {
   const siteKey = getTurnstileSiteKey();
   const containerId = useId().replace(/:/g, '');
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const widgetIdRef = useRef<string | undefined>(undefined);
   const onTokenRef = useRef(onTokenChange);
 
   useEffect(() => {
     onTokenRef.current = onTokenChange;
   }, [onTokenChange]);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    if (widgetIdRef.current && window.turnstile?.reset) {
+      window.turnstile.reset(widgetIdRef.current);
+    }
+    onTokenRef.current('');
+  }, [resetSignal]);
 
   useEffect(() => {
     if (!siteKey) return;
@@ -55,6 +67,7 @@ export function TurnstileBox({
         'expired-callback': () => onTokenRef.current(''),
         'error-callback': () => onTokenRef.current(''),
       });
+      widgetIdRef.current = widgetId;
     }
 
     if (window.turnstile) {
@@ -79,6 +92,7 @@ export function TurnstileBox({
         if (widgetId && window.turnstile?.remove) {
           window.turnstile.remove(widgetId);
         }
+        widgetIdRef.current = undefined;
       };
     }
 
@@ -87,6 +101,7 @@ export function TurnstileBox({
       if (widgetId && window.turnstile?.remove) {
         window.turnstile.remove(widgetId);
       }
+      widgetIdRef.current = undefined;
     };
   }, [siteKey, theme]);
 

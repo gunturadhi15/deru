@@ -46,7 +46,7 @@ function ProductDetailPanel({
 
   const hasSizes = product.ukuran.length > 0;
   const activeSize = hasSizes ? product.ukuran[selectedSizeIndex] : undefined;
-  const unitPrice = product.harga_min + (activeSize?.selisih_harga ?? 0);
+  const unitPrice = Math.max(0, product.harga_min + (activeSize?.selisih_harga ?? 0));
 
   const catName =
     categories.find((c) => c.id === product.category_id)?.nama ?? 'Lainnya';
@@ -150,7 +150,10 @@ function ProductDetailPanel({
                               : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F]'
                           }`}
                         >
-                          {u.label} · {formatRupiah(product.harga_min + u.selisih_harga)}
+                          {u.label} ·{' '}
+                          {formatRupiah(
+                            Math.max(0, product.harga_min + u.selisih_harga),
+                          )}
                         </button>
                       );
                     })}
@@ -199,9 +202,10 @@ function ProductDetailPanel({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setQty((q) => q + 1)}
+                    disabled={qty >= 1000}
+                    onClick={() => setQty((q) => Math.min(1000, q + 1))}
                     aria-label="Tambah jumlah"
-                    className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]"
+                    className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727] disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

@@ -418,9 +418,10 @@ export function MenuSection({
                         </span>
                         <button
                           type="button"
+                          disabled={qty >= 1000}
                           onClick={() => onAddDefaultToCart(product)}
                           aria-label={`Tambah ${product.nama}`}
-                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]"
+                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727] disabled:opacity-40"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

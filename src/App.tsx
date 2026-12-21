@@ -164,8 +164,8 @@ function DeruStorefrontContent() {
   }) {
     const { product } = params;
     if (!product.tersedia || !product.tampil) return;
-    const qtyToAdd = params.quantity ?? 1;
-    const unitPrice = params.unitPrice ?? product.harga_min;
+    const qtyToAdd = Math.min(1000, Math.max(1, Math.floor(params.quantity ?? 1)));
+    const unitPrice = Math.max(0, params.unitPrice ?? product.harga_min);
     const cartKey = params.ukuranLabel
       ? `${product.id}::${params.ukuranLabel}`
       : product.id;
@@ -175,7 +175,11 @@ function DeruStorefrontContent() {
       if (existing) {
         return prev.map((c) =>
           c.cartKey === cartKey
-            ? { ...c, quantity: c.quantity + qtyToAdd, unitPrice }
+            ? {
+                ...c,
+                quantity: Math.min(1000, c.quantity + qtyToAdd),
+                unitPrice,
+              }
             : c,
         );
       }
@@ -199,11 +203,12 @@ function DeruStorefrontContent() {
 
   function handleUpdateCartQuantity(cartKey: string, nextQty: number) {
     setCartItems((prev) => {
-      if (nextQty <= 0) {
+      const clamped = Math.min(1000, Math.floor(nextQty));
+      if (!Number.isFinite(clamped) || clamped <= 0) {
         return prev.filter((c) => c.cartKey !== cartKey);
       }
       return prev.map((c) =>
-        c.cartKey === cartKey ? { ...c, quantity: nextQty } : c,
+        c.cartKey === cartKey ? { ...c, quantity: clamped } : c,
       );
     });
   }

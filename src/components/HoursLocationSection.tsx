@@ -1,5 +1,6 @@
 import {
   buildWhatsAppUrl,
+  sanitizeSafeUrl,
   type StoreSettingsRow,
   type StoreWitaStatus,
 } from '../shared';
@@ -42,6 +43,9 @@ export function HoursLocationSection({
     storeSettings,
     t.hero.hoursDaily,
   );
+  const safeMapsUrl = sanitizeSafeUrl(storeSettings.maps_url, {
+    autoHttps: true,
+  });
 
   async function handleCopy(text: string, field: 'address' | 'phone') {
     try {
@@ -111,15 +115,17 @@ export function HoursLocationSection({
               </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
-                <a
-                  href={storeSettings.maps_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
-                >
-                  <span>{t.hoursLocation.googleMaps}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                {safeMapsUrl ? (
+                  <a
+                    href={safeMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
+                  >
+                    <span>{t.hoursLocation.googleMaps}</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => handleCopy(storeSettings.alamat, 'address')}

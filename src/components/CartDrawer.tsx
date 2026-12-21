@@ -105,6 +105,13 @@ export function CartDrawer({
                         <img
                           src={product.foto_url || ASSETS_PATHS.menuPlaceholder}
                           alt={product.nama}
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (!img.dataset.fallbackApplied) {
+                              img.dataset.fallbackApplied = 'true';
+                              img.src = ASSETS_PATHS.menuPlaceholder;
+                            }
+                          }}
                           className="h-12 w-12 shrink-0 rounded-xl bg-[#F2EFE6] object-cover"
                         />
                         <div className="min-w-0">
@@ -134,11 +141,12 @@ export function CartDrawer({
                         </span>
                         <button
                           type="button"
+                          disabled={entry.quantity >= 1000}
                           onClick={() =>
                             onUpdateCartQuantity(entry.cartKey, entry.quantity + 1)
                           }
                           aria-label={`Tambah ${product.nama}`}
-                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]"
+                          className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727] disabled:opacity-40"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

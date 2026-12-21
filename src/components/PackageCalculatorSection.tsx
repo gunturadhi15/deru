@@ -79,6 +79,7 @@ export function PackageCalculatorSection({
   const [eventNote, setEventNote] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [nameError, setNameError] = useState(false);
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [quoteStatusText, setQuoteStatusText] = useState('');
@@ -202,10 +203,16 @@ export function PackageCalculatorSection({
 
   function handleBudgetChange(raw: string) {
     const digits = raw.replace(/[^0-9]/g, '');
-    setBudgetRaw(digits);
+    if (!digits) {
+      setBudgetRaw('');
+      setInput((prev) => ({ ...prev, budget: null }));
+      return;
+    }
+    const capped = Math.min(2_000_000_000, Number(digits));
+    setBudgetRaw(String(capped));
     setInput((prev) => ({
       ...prev,
-      budget: digits.length > 0 ? Number(digits) : null,
+      budget: capped,
     }));
   }
 
@@ -264,6 +271,7 @@ export function PackageCalculatorSection({
       })
       .finally(() => {
         setSubmittingQuote(false);
+        if (getTurnstileSiteKey()) setTurnstileResetKey((k) => k + 1);
       });
   }
 
@@ -368,12 +376,16 @@ export function PackageCalculatorSection({
                   id="jumlah-gelas"
                   type="number"
                   min={1}
+                  max={100000}
                   inputMode="numeric"
                   value={input.jumlah_cup || ''}
                   onChange={(e) =>
                     setInput((prev) => ({
                       ...prev,
-                      jumlah_cup: Math.max(0, Number(e.target.value) || 0),
+                      jumlah_cup: Math.min(
+                        100000,
+                        Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                      ),
                     }))
                   }
                   className="tabular-nums mt-1.5 w-full rounded-2xl border border-[#24301F]/14 bg-[#F6F1E6] px-3.5 py-2.5 text-sm font-semibold text-[#24301F] focus:border-[#4C6B32] focus:bg-[#FFFDF7] focus:outline-none"
@@ -528,6 +540,7 @@ export function PackageCalculatorSection({
                 <input
                   id="quote-nama"
                   type="text"
+                  maxLength={100}
                   value={customerName}
                   onChange={(e) => {
                     setCustomerName(e.target.value);
@@ -558,6 +571,7 @@ export function PackageCalculatorSection({
                   id="quote-wa"
                   type="tel"
                   inputMode="tel"
+                  maxLength={30}
                   value={customerWa}
                   onChange={(e) => setCustomerWa(e.target.value)}
                   placeholder="08xxxxxxxxxx"
@@ -575,6 +589,7 @@ export function PackageCalculatorSection({
                 <input
                   id="quote-note"
                   type="text"
+                  maxLength={500}
                   value={eventNote}
                   onChange={(e) => setEventNote(e.target.value)}
                   placeholder="Misal: jam antar, lokasi acara, atau permintaan khusus"
@@ -603,6 +618,7 @@ export function PackageCalculatorSection({
             waHref={waHref}
             onInquiryClick={handleInquiryClick}
             onTurnstileChange={setTurnstileToken}
+            turnstileResetKey={turnstileResetKey}
             quoteStatusText={quoteStatusText}
             quoteErrorText={quoteErrorText}
           />
