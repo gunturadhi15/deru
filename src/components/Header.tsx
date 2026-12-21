@@ -1,3 +1,4 @@
+import { ASSETS_PATHS, type StoreSettingsRow } from '../shared';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import {
   AnimatePresence,
@@ -6,21 +7,20 @@ import {
   useScroll,
 } from 'motion/react';
 import { useState } from 'react';
-import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
 import { useLanguage } from '../i18n/useLanguage';
 import { EASE_EDITORIAL } from '../utils/motionTokens';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface HeaderProps {
+  storeSettings: StoreSettingsRow;
   cartCount: number;
   onOpenCartDrawer: () => void;
-  onNavigateHome?: () => void;
 }
 
 export function Header({
+  storeSettings,
   cartCount,
   onOpenCartDrawer,
-  onNavigateHome,
 }: HeaderProps) {
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -38,6 +38,10 @@ export function Header({
     const next = latest > 48;
     if (next !== scrolled) setScrolled(next);
   });
+
+  const shortBrand = storeSettings.nama.includes('Deru')
+    ? 'Deru'
+    : storeSettings.nama;
 
   return (
     <header
@@ -59,20 +63,17 @@ export function Header({
         >
           <a
             href="#beranda"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onNavigateHome?.();
-            }}
+            onClick={() => setMobileMenuOpen(false)}
             className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 focus-visible:outline-[#F3E9D2] sm:gap-2.5 sm:pr-2"
           >
             <img
               src={ASSETS_PATHS.logo}
-              alt="Logo Gerai Deru"
+              alt={`Logo ${storeSettings.nama}`}
               className="h-8 w-8 shrink-0 object-contain"
             />
             <span className="truncate text-sm font-bold tracking-tight text-[#FFFDF7] sm:text-base">
-              <span className="sm:hidden">{STORE_INFO.shortName}</span>
-              <span className="hidden sm:inline">{STORE_INFO.name}</span>
+              <span className="sm:hidden">{shortBrand}</span>
+              <span className="hidden sm:inline">{storeSettings.nama}</span>
             </span>
           </a>
 
@@ -150,7 +151,7 @@ export function Header({
                     <a
                       href={link.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block rounded-full px-3.5 py-2 text-sm font-medium text-[#F3E9D2]/90 hover:bg-[#F3E9D2]/10"
+                      className="block rounded-xl px-3 py-2 text-sm font-medium text-[#F3E9D2]/85 transition-colors hover:bg-[#F3E9D2]/10 hover:text-[#FFFDF7]"
                     >
                       {link.label}
                     </a>

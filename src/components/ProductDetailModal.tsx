@@ -1,39 +1,55 @@
+import {
+  ASSETS_PATHS,
+  formatPriceRange,
+  formatRupiah,
+  type CategoryRow,
+  type ProductRow,
+} from '../shared';
 import { Minus, Plus, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { ASSETS_PATHS } from '../data/deruData';
-import { translateProductDescription } from '../i18n/translations';
+import {
+  translateCategoryLabel,
+  translateProductDescription,
+} from '../i18n/helpers';
 import { useLanguage } from '../i18n/useLanguage';
-import type { ProductItem } from '../types/deru';
-import { formatRupiah } from '../utils/formatters';
 import { TRANSITION_PANEL } from '../utils/motionTokens';
 
 interface ProductDetailModalProps {
-  product: ProductItem | null;
+  product: ProductRow | null;
+  categories: CategoryRow[];
   onClose: () => void;
-  onAddProductWithNote: (
-    productId: string,
-    quantity: number,
-    noteTag?: string,
-  ) => void;
+  onAddProductWithNote: (params: {
+    product: ProductRow;
+    quantity: number;
+    ukuranLabel?: string;
+    unitPrice: number;
+    noteTag?: string;
+  }) => void;
 }
 
 function ProductDetailPanel({
   product,
+  categories,
   onClose,
   onAddProductWithNote,
 }: {
-  product: ProductItem;
+  product: ProductRow;
+  categories: CategoryRow[];
   onClose: () => void;
-  onAddProductWithNote: (
-    productId: string,
-    quantity: number,
-    noteTag?: string,
-  ) => void;
+  onAddProductWithNote: ProductDetailModalProps['onAddProductWithNote'];
 }) {
   const { lang, productDescriptions, t } = useLanguage();
   const [qty, setQty] = useState(1);
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
+  const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
+
+  const hasSizes = product.ukuran.length > 0;
+  const activeSize = hasSizes ? product.ukuran[selectedSizeIndex] : undefined;
+  const unitPrice = product.harga_min + (activeSize?.selisih_harga ?? 0);
+
+  const catName =
+    categories.find((c) => c.id === product.category_id)?.nama ?? 'Lainnya';
 
   function togglePref(chip: string) {
     setSelectedPrefs((prev) =>
@@ -42,12 +58,18 @@ function ProductDetailPanel({
   }
 
   function handleConfirm() {
-    if (!product.available) return;
+    if (!product.tersedia) return;
     const noteText =
       selectedPrefs.length > 0
-        ? `${product.name}: ${selectedPrefs.join(', ')}`
+        ? `${product.nama}: ${selectedPrefs.join(', ')}`
         : undefined;
-    onAddProductWithNote(product.id, qty, noteText);
+    onAddProductWithNote({
+      product,
+      quantity: qty,
+      ukuranLabel: activeSize?.label,
+      unitPrice,
+      noteTag: noteText,
+    });
     onClose();
   }
 
@@ -71,8 +93,8 @@ function ProductDetailPanel({
       <div className="overflow-y-auto">
         <div className="aspect-[5/4] w-full bg-[#F2EFE6]">
           <img
-            src={product.image || ASSETS_PATHS.menuPlaceholder}
-            alt={product.name}
+            src={product.foto_url || ASSETS_PATHS.menuPlaceholder}
+            alt={product.nama}
             onError={(e) => {
               const img = e.currentTarget;
               if (!img.dataset.fallbackApplied) {
@@ -86,7 +108,7 @@ function ProductDetailPanel({
 
         <div className="p-6">
           <span className="text-xs font-medium text-[#5A6652]">
-            {t.categories[product.category]}
+            {translateCategoryLabel(product.category_id, catName, lang, t)}
           </span>
 
           <div className="mt-1 flex items-baseline justify-between gap-3">
@@ -94,10 +116,12 @@ function ProductDetailPanel({
               id="detail-produk-title"
               className="text-xl font-bold text-[#24301F]"
             >
-              {product.name}
+              {product.nama}
             </h3>
             <span className="tabular-nums shrink-0 text-lg font-bold text-[#7A4A2B]">
-              {formatRupiah(product.price)}
+              {hasSizes
+                ? formatRupiah(unitPrice)
+                : formatPriceRange(product.harga_min, product.harga_maks)}
             </span>
           </div>
 
@@ -105,8 +129,35 @@ function ProductDetailPanel({
             {translateProductDescription(product, lang, productDescriptions)}
           </p>
 
-          {product.available ? (
+          {product.tersedia ? (
             <>
+              {hasSizes ? (
+                <div className="mt-5 border-t border-[#24301F]/10 pt-4">
+                  <p className="text-xs font-semibold text-[#24301F]">
+                    Pilih ukuran / varian
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {product.ukuran.map((u, idx) => {
+                      const active = idx === selectedSizeIndex;
+                      return (
+                        <button
+                          key={`${u.label}-${idx}`}
+                          type="button"
+                          onClick={() => setSelectedSizeIndex(idx)}
+                          className={`btn-press rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                            active
+                              ? 'bg-[#4C6B32] text-[#FFFDF7]'
+                              : 'border border-[#24301F]/15 bg-[#F6F1E6] text-[#24301F]'
+                          }`}
+                        >
+                          {u.label} · {formatRupiah(product.harga_min + u.selisih_harga)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
               <div className="mt-5 border-t border-[#24301F]/10 pt-4">
                 <p className="text-xs font-semibold text-[#24301F]">
                   {t.detail.noteLabel}
@@ -161,7 +212,7 @@ function ProductDetailPanel({
                   onClick={handleConfirm}
                   className="btn-press flex-1 rounded-full bg-[#4C6B32] px-5 py-3 text-sm font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
                 >
-                  {t.detail.addPrefix} · {formatRupiah(product.price * qty)}
+                  {t.detail.addPrefix} · {formatRupiah(unitPrice * qty)}
                 </button>
               </div>
             </>
@@ -178,6 +229,7 @@ function ProductDetailPanel({
 
 export function ProductDetailModal({
   product,
+  categories,
   onClose,
   onAddProductWithNote,
 }: ProductDetailModalProps) {
@@ -211,6 +263,7 @@ export function ProductDetailModal({
           <ProductDetailPanel
             key={product.id}
             product={product}
+            categories={categories}
             onClose={onClose}
             onAddProductWithNote={onAddProductWithNote}
           />

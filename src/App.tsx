@@ -1,6 +1,22 @@
+import {
+  DEFAULT_CATEGORIES,
+  DEFAULT_EVENT_TYPES,
+  DEFAULT_PRICING_RULES,
+  DEFAULT_PRODUCTS_PUBLIC,
+  DEFAULT_READY_PACKAGES,
+  DEFAULT_STORE_SETTINGS,
+  getStoreWitaStatus,
+  isSupabaseConfigured,
+  type BannerRow,
+  type CategoryRow,
+  type EventTypeRow,
+  type PackageRow,
+  type PricingRulesRow,
+  type ProductRow,
+  type StoreSettingsRow,
+} from './shared';
 import { MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { AdminPage } from './components/AdminPage';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -12,186 +28,182 @@ import { PackageCalculatorSection } from './components/PackageCalculatorSection'
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { useLanguage } from './i18n/useLanguage';
+import { fetchPublicStorefront } from './services/webSupabase';
+import type { CartEntry } from './types/cart';
 import {
-  authenticateAdmin,
-  createOrderRecord,
-  isAdminAuthenticated,
-  loadStoredOrders,
-  loadStoredProducts,
-  logoutAdmin,
-  resetStoredProducts,
-  saveStoredOrders,
-  saveStoredProducts,
-  STORAGE_SYNC_KEYS,
-  updateOrderStatusInList,
-} from './services/deruStore';
-import type {
-  CartItem,
-  DeliveryMethod,
-  OrderItemRecord,
-  OrderRecord,
-  OrderStatus,
-  PaymentSimulationStatus,
-  ProductItem,
-} from './types/deru';
+  loadStoredCart,
+  resolveCartDetails,
+  saveStoredCart,
+} from './utils/cartHelpers';
 import {
   DEFAULT_MENU_FILTER,
   filterMenuProducts,
   type MenuFilterState,
 } from './utils/catalogFilter';
-import { getStoreWitaStatus } from './utils/storeHours';
 
-function isAdminPath(pathname: string): boolean {
-  return pathname.replace(/\/+$/, '') === '/admin';
-}
-
-function DeruAppContent() {
+function DeruStorefrontContent() {
   const { t } = useLanguage();
-  const [routeAdmin, setRouteAdmin] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? isAdminPath(window.location.pathname)
-      : false,
-  );
-  const [adminAuth, setAdminAuth] = useState<boolean>(() =>
-    isAdminAuthenticated(),
-  );
 
-  const [products, setProducts] = useState<ProductItem[]>(() =>
-    loadStoredProducts(),
+  const [categories, setCategories] =
+    useState<CategoryRow[]>(DEFAULT_CATEGORIES);
+  const [products, setProducts] =
+    useState<ProductRow[]>(DEFAULT_PRODUCTS_PUBLIC);
+  const [eventTypes, setEventTypes] =
+    useState<EventTypeRow[]>(DEFAULT_EVENT_TYPES);
+  const [pricingRules, setPricingRules] = useState<PricingRulesRow>(
+    DEFAULT_PRICING_RULES,
   );
-  const [orders, setOrders] = useState<OrderRecord[]>(() => loadStoredOrders());
+  const [packages, setPackages] = useState<PackageRow[]>(
+    DEFAULT_READY_PACKAGES,
+  );
+  const [storeSettings, setStoreSettings] = useState<StoreSettingsRow>(
+    DEFAULT_STORE_SETTINGS,
+  );
+  const [banners, setBanners] = useState<BannerRow[]>([]);
+
+  const [loading, setLoading] = useState<boolean>(() => isSupabaseConfigured());
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<MenuFilterState>(DEFAULT_MENU_FILTER);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<CartEntry[]>(loadStoredCart);
   const [orderNote, setOrderNote] = useState('');
-  const [detailProduct, setDetailProduct] = useState<ProductItem | null>(null);
+  const [detailProduct, setDetailProduct] = useState<ProductRow | null>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
   useEffect(() => {
-    function handlePopState() {
-      setRouteAdmin(isAdminPath(window.location.pathname));
-    }
+    saveStoredCart(cartItems);
+  }, [cartItems]);
 
-    function handleStorageSync(e: StorageEvent) {
-      if (e.key === STORAGE_SYNC_KEYS.PRODUCTS_STORAGE_KEY) {
-        setProducts(loadStoredProducts());
-      } else if (e.key === STORAGE_SYNC_KEYS.ORDERS_STORAGE_KEY) {
-        setOrders(loadStoredOrders());
-      }
-    }
+  function applyStorefrontSnapshot(
+    snap: Awaited<ReturnType<typeof fetchPublicStorefront>>,
+  ) {
+    setCategories(snap.categories);
+    setProducts(snap.products);
+    setEventTypes(snap.eventTypes);
+    setPricingRules(snap.pricingRules);
+    setPackages(snap.packages);
+    setStoreSettings(snap.storeSettings);
+    setBanners(snap.banners);
+    setLoadError(null);
+  }
 
-    window.addEventListener('popstate', handlePopState);
-    window.addEventListener('storage', handleStorageSync);
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    let cancelled = false;
+    void fetchPublicStorefront()
+      .then((snap) => {
+        if (cancelled) return;
+        applyStorefrontSnapshot(snap);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : 'Gagal memuat data katalog dari Supabase.',
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
     return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('storage', handleStorageSync);
+      cancelled = true;
     };
   }, []);
 
-  const storeStatus = useMemo(() => getStoreWitaStatus(), []);
+  async function handleRetryLoad() {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const snap = await fetchPublicStorefront();
+      applyStorefrontSnapshot(snap);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data katalog dari Supabase.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const storeStatus = useMemo(
+    () => getStoreWitaStatus(storeSettings),
+    [storeSettings],
+  );
+
+  const categoryNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of categories) map[c.id] = c.nama;
+    return map;
+  }, [categories]);
+
   const visibleProducts = useMemo(
-    () => products.filter((p) => p.visible),
+    () => products.filter((p) => p.tampil),
     [products],
   );
+
   const filteredProducts = useMemo(
-    () => filterMenuProducts(products, filter),
-    [products, filter],
+    () => filterMenuProducts(products, filter, categoryNameMap),
+    [products, filter, categoryNameMap],
   );
-  const cartCount = useMemo(() => {
-    let count = 0;
-    for (const item of cartItems) {
-      const p = products.find((prod) => prod.id === item.productId);
-      if (!p || !p.visible || !p.available) continue;
-      count += item.quantity;
-    }
-    return count;
-  }, [cartItems, products]);
 
-  function navigateToAdmin() {
-    window.history.pushState({}, '', '/admin');
-    setRouteAdmin(true);
-    window.scrollTo({ top: 0 });
-  }
+  const cartCount = useMemo(
+    () => resolveCartDetails(cartItems, products).totalCount,
+    [cartItems, products],
+  );
 
-  function navigateToStore() {
-    window.history.pushState({}, '', '/');
-    setRouteAdmin(false);
-    window.scrollTo({ top: 0 });
-  }
-
-  function handleAdminLogin(email: string, password: string): boolean {
-    const ok = authenticateAdmin(email, password);
-    if (ok) {
-      setAdminAuth(true);
-      setOrders(loadStoredOrders());
-    }
-    return ok;
-  }
-
-  function handleAdminLogout() {
-    logoutAdmin();
-    setAdminAuth(false);
-  }
-
-  function handleSaveProduct(product: ProductItem) {
-    setProducts((prev) => {
-      const exists = prev.some((p) => p.id === product.id);
-      const next = exists
-        ? prev.map((p) => (p.id === product.id ? product : p))
-        : [product, ...prev];
-      saveStoredProducts(next);
-      return next;
-    });
-  }
-
-  function handleDeleteProduct(productId: string) {
-    setProducts((prev) => {
-      const next = prev.filter((p) => p.id !== productId);
-      saveStoredProducts(next);
-      return next;
-    });
-  }
-
-  function handleResetProducts() {
-    const reset = resetStoredProducts();
-    setProducts(reset);
-  }
-
-  function handleUpdateOrderStatus(orderId: string, nextStatus: OrderStatus) {
-    setOrders((prev) => {
-      const next = updateOrderStatusInList(prev, orderId, nextStatus);
-      saveStoredOrders(next);
-      return next;
-    });
-  }
-
-  function handleAddToCart(productId: string, qtyToAdd = 1, noteTag?: string) {
-    const product = products.find((p) => p.id === productId);
-    if (!product || !product.available || !product.visible) return;
+  function handleAddToCart(params: {
+    product: ProductRow;
+    quantity?: number;
+    ukuranLabel?: string;
+    unitPrice?: number;
+    noteTag?: string;
+  }) {
+    const { product } = params;
+    if (!product.tersedia || !product.tampil) return;
+    const qtyToAdd = params.quantity ?? 1;
+    const unitPrice = params.unitPrice ?? product.harga_min;
+    const cartKey = params.ukuranLabel
+      ? `${product.id}::${params.ukuranLabel}`
+      : product.id;
 
     setCartItems((prev) => {
-      const existing = prev.find((c) => c.productId === productId);
+      const existing = prev.find((c) => c.cartKey === cartKey);
       if (existing) {
         return prev.map((c) =>
-          c.productId === productId
-            ? { ...c, quantity: c.quantity + qtyToAdd }
+          c.cartKey === cartKey
+            ? { ...c, quantity: c.quantity + qtyToAdd, unitPrice }
             : c,
         );
       }
-      return [...prev, { productId, quantity: qtyToAdd }];
+      return [
+        ...prev,
+        {
+          cartKey,
+          productId: product.id,
+          ukuranLabel: params.ukuranLabel,
+          unitPrice,
+          quantity: qtyToAdd,
+        },
+      ];
     });
 
-    if (noteTag) {
-      setOrderNote((prev) => (prev.trim() ? `${prev.trim()}; ${noteTag}` : noteTag));
+    if (params.noteTag) {
+      const tag = params.noteTag;
+      setOrderNote((prev) => (prev.trim() ? `${prev.trim()}; ${tag}` : tag));
     }
   }
 
-  function handleUpdateCartQuantity(productId: string, nextQty: number) {
+  function handleUpdateCartQuantity(cartKey: string, nextQty: number) {
     setCartItems((prev) => {
       if (nextQty <= 0) {
-        return prev.filter((c) => c.productId !== productId);
+        return prev.filter((c) => c.cartKey !== cartKey);
       }
       return prev.map((c) =>
-        c.productId === productId ? { ...c, quantity: nextQty } : c,
+        c.cartKey === cartKey ? { ...c, quantity: nextQty } : c,
       );
     });
   }
@@ -200,83 +212,8 @@ function DeruAppContent() {
     setCartItems([]);
   }
 
-  function handleRecordWhatsAppOrder(payload: {
-    customerName: string;
-    customerPhone: string;
-    deliveryMethod: DeliveryMethod;
-    note: string;
-    items: OrderItemRecord[];
-    total: number;
-  }) {
-    const newOrder = createOrderRecord({
-      ...payload,
-      orderMethod: 'WhatsApp',
-    });
-    setOrders((prev) => {
-      const next = [newOrder, ...prev];
-      saveStoredOrders(next);
-      return next;
-    });
-  }
-
-  function handleCreateSimulatedWebOrder(payload: {
-    customerName: string;
-    customerPhone: string;
-    deliveryMethod: DeliveryMethod;
-    note: string;
-    items: OrderItemRecord[];
-    total: number;
-  }): OrderRecord {
-    const newOrder = createOrderRecord({
-      ...payload,
-      orderMethod: 'Simulasi Web',
-      paymentSimulationStatus: 'menunggu',
-    });
-    setOrders((prev) => {
-      const next = [newOrder, ...prev];
-      saveStoredOrders(next);
-      return next;
-    });
-    return newOrder;
-  }
-
-  function handleUpdateSimulatedPaymentStatus(
-    orderId: string,
-    simStatus: PaymentSimulationStatus,
-  ) {
-    setOrders((prev) => {
-      const next = prev.map((order) =>
-        order.id === orderId
-          ? {
-              ...order,
-              paymentSimulationStatus: simStatus,
-            }
-          : order,
-      );
-      saveStoredOrders(next);
-      return next;
-    });
-  }
-
   function scrollToOrderSection() {
     document.getElementById('pesanan')?.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  if (routeAdmin) {
-    return (
-      <AdminPage
-        isAuthenticated={adminAuth}
-        onLogin={handleAdminLogin}
-        onLogout={handleAdminLogout}
-        onBackToStore={navigateToStore}
-        products={products}
-        onSaveProduct={handleSaveProduct}
-        onDeleteProduct={handleDeleteProduct}
-        onResetProducts={handleResetProducts}
-        orders={adminAuth ? orders : []}
-        onUpdateOrderStatus={handleUpdateOrderStatus}
-      />
-    );
   }
 
   return (
@@ -289,42 +226,59 @@ function DeruAppContent() {
       </a>
 
       <Header
+        storeSettings={storeSettings}
         cartCount={cartCount}
         onOpenCartDrawer={() => setCartDrawerOpen(true)}
       />
 
       <main id="konten-utama">
-        <HeroSection storeStatus={storeStatus} />
+        <HeroSection
+          storeSettings={storeSettings}
+          storeStatus={storeStatus}
+          banners={banners}
+        />
 
         <MenuSection
+          categories={categories}
           filteredProducts={filteredProducts}
           totalVisibleCount={visibleProducts.length}
+          loading={loading}
+          loadError={loadError}
+          onRetryLoad={() => void handleRetryLoad()}
           filter={filter}
           onChangeFilter={setFilter}
           cartItems={cartItems}
-          onAddToCart={(id) => handleAddToCart(id)}
+          onAddDefaultToCart={(product) => handleAddToCart({ product })}
           onUpdateCartQuantity={handleUpdateCartQuantity}
           onOpenDetail={(product) => setDetailProduct(product)}
         />
 
-        <PackageCalculatorSection products={products} />
+        <PackageCalculatorSection
+          products={products}
+          categories={categories}
+          eventTypes={eventTypes}
+          pricingRules={pricingRules}
+          packages={packages}
+          storeSettings={storeSettings}
+        />
 
         <OrderSection
           products={products}
+          storeSettings={storeSettings}
           cartItems={cartItems}
           note={orderNote}
           onChangeNote={setOrderNote}
           onUpdateCartQuantity={handleUpdateCartQuantity}
           onClearCart={handleClearCart}
-          onRecordWhatsAppOrder={handleRecordWhatsAppOrder}
-          onCreateSimulatedWebOrder={handleCreateSimulatedWebOrder}
-          onUpdateSimulatedPaymentStatus={handleUpdateSimulatedPaymentStatus}
         />
 
-        <HoursLocationSection storeStatus={storeStatus} />
+        <HoursLocationSection
+          storeSettings={storeSettings}
+          storeStatus={storeStatus}
+        />
       </main>
 
-      <Footer onOpenAdmin={navigateToAdmin} />
+      <Footer storeSettings={storeSettings} />
 
       <CartDrawer
         open={cartDrawerOpen}
@@ -338,10 +292,9 @@ function DeruAppContent() {
 
       <ProductDetailModal
         product={detailProduct}
+        categories={categories}
         onClose={() => setDetailProduct(null)}
-        onAddProductWithNote={(id, qty, tag) =>
-          handleAddToCart(id, qty, tag)
-        }
+        onAddProductWithNote={(params) => handleAddToCart(params)}
       />
     </div>
   );
@@ -351,7 +304,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LanguageProvider>
-        <DeruAppContent />
+        <DeruStorefrontContent />
       </LanguageProvider>
     </MotionConfig>
   );

@@ -1,35 +1,30 @@
-import type { MenuCategory, ProductItem } from '../types/deru';
-
-export type MenuFilterCategory = 'Semua' | MenuCategory;
+import type { ProductRow } from '../shared';
 
 export interface MenuFilterState {
-  category: MenuFilterCategory;
+  categoryId: string;
   query: string;
 }
 
 export const DEFAULT_MENU_FILTER: MenuFilterState = {
-  category: 'Semua',
+  categoryId: 'semua',
   query: '',
 };
 
-/**
- * Menyaring daftar menu untuk halaman pembeli:
- * hanya produk dengan visible === true yang ditampilkan, lalu difilter
- * menurut kategori (Semua / Matcha / Coffee) dan kata pencarian.
- */
 export function filterMenuProducts(
-  products: ProductItem[],
+  products: ProductRow[],
   filter: MenuFilterState,
-): ProductItem[] {
+  categoryNames: Record<string, string> = {},
+): ProductRow[] {
   const normalizedQuery = filter.query.trim().toLowerCase();
 
   return products.filter((item) => {
-    if (!item.visible) return false;
-    if (filter.category !== 'Semua' && item.category !== filter.category) {
+    if (!item.tampil) return false;
+    if (filter.categoryId !== 'semua' && item.category_id !== filter.categoryId) {
       return false;
     }
     if (normalizedQuery.length > 0) {
-      const target = `${item.name} ${item.description} ${item.category}`.toLowerCase();
+      const catName = categoryNames[item.category_id] ?? item.category_id;
+      const target = `${item.nama} ${item.deskripsi} ${catName}`.toLowerCase();
       if (!target.includes(normalizedQuery)) return false;
     }
     return true;

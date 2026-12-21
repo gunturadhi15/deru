@@ -1,18 +1,18 @@
+import { ASSETS_PATHS, formatRupiah, type ProductRow } from '../shared';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
-import { ASSETS_PATHS } from '../data/deruData';
 import { useLanguage } from '../i18n/useLanguage';
-import type { CartItem, ProductItem } from '../types/deru';
-import { formatRupiah } from '../utils/formatters';
+import type { CartEntry } from '../types/cart';
+import { resolveCartDetails } from '../utils/cartHelpers';
 import { TRANSITION_PANEL } from '../utils/motionTokens';
 
 interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
-  products: ProductItem[];
-  cartItems: CartItem[];
-  onUpdateCartQuantity: (productId: string, nextQty: number) => void;
+  products: ProductRow[];
+  cartItems: CartEntry[];
+  onUpdateCartQuantity: (cartKey: string, nextQty: number) => void;
   onClearCart: () => void;
   onProceedToOrder: () => void;
 }
@@ -37,24 +37,9 @@ export function CartDrawer({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  const detailedItems = useMemo(() => {
-    const out: { product: ProductItem; quantity: number; subtotal: number }[] =
-      [];
-    for (const item of cartItems) {
-      const p = products.find((prod) => prod.id === item.productId);
-      if (!p || !p.visible || !p.available) continue;
-      out.push({
-        product: p,
-        quantity: item.quantity,
-        subtotal: p.price * item.quantity,
-      });
-    }
-    return out;
-  }, [cartItems, products]);
-
-  const totalAmount = useMemo(
-    () => detailedItems.reduce((sum, entry) => sum + entry.subtotal, 0),
-    [detailedItems],
+  const { detailedItems, totalAmount } = useMemo(
+    () => resolveCartDetails(cartItems, products),
+    [cartItems, products],
   );
 
   return (
@@ -111,20 +96,21 @@ export function CartDrawer({
                 </div>
               ) : (
                 <ul className="divide-y divide-[#24301F]/10">
-                  {detailedItems.map(({ product, quantity, subtotal }) => (
+                  {detailedItems.map(({ entry, product, subtotal }) => (
                     <li
-                      key={product.id}
+                      key={entry.cartKey}
                       className="flex items-center justify-between gap-3 py-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <img
-                          src={product.image || ASSETS_PATHS.menuPlaceholder}
-                          alt={product.name}
+                          src={product.foto_url || ASSETS_PATHS.menuPlaceholder}
+                          alt={product.nama}
                           className="h-12 w-12 shrink-0 rounded-xl bg-[#F2EFE6] object-cover"
                         />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-[#24301F]">
-                            {product.name}
+                            {product.nama}
+                            {entry.ukuranLabel ? ` (${entry.ukuranLabel})` : ''}
                           </p>
                           <p className="tabular-nums text-xs font-medium text-[#7A4A2B]">
                             {formatRupiah(subtotal)}
@@ -136,22 +122,22 @@ export function CartDrawer({
                         <button
                           type="button"
                           onClick={() =>
-                            onUpdateCartQuantity(product.id, quantity - 1)
+                            onUpdateCartQuantity(entry.cartKey, entry.quantity - 1)
                           }
-                          aria-label={`Kurangi ${product.name}`}
+                          aria-label={`Kurangi ${product.nama}`}
                           className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF7] text-[#24301F] hover:bg-[#4C6B32] hover:text-[#FFFDF7]"
                         >
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                         <span className="tabular-nums min-w-5 text-center text-xs font-bold text-[#24301F]">
-                          {quantity}
+                          {entry.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() =>
-                            onUpdateCartQuantity(product.id, quantity + 1)
+                            onUpdateCartQuantity(entry.cartKey, entry.quantity + 1)
                           }
-                          aria-label={`Tambah ${product.name}`}
+                          aria-label={`Tambah ${product.nama}`}
                           className="btn-press flex h-7 w-7 items-center justify-center rounded-full bg-[#4C6B32] text-[#FFFDF7] hover:bg-[#3D5727]"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />

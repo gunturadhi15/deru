@@ -1,23 +1,47 @@
-import { Check, Clock, Copy, ExternalLink, MapPin, MessageCircle } from 'lucide-react';
+import {
+  buildWhatsAppUrl,
+  type StoreSettingsRow,
+  type StoreWitaStatus,
+} from '../shared';
+import {
+  Check,
+  Clock,
+  Copy,
+  ExternalLink,
+  MapPin,
+  MessageCircle,
+} from 'lucide-react';
 import { useState } from 'react';
-import { STORE_INFO } from '../data/deruData';
 import { useLanguage } from '../i18n/useLanguage';
-import type { StoreWitaStatus } from '../utils/storeHours';
+import {
+  formatStoreHoursLabel,
+  resolveStoreStatusText,
+} from '../utils/storeDisplay';
 import { EditorialReveal } from './MotionPrimitives';
 
 interface HoursLocationSectionProps {
+  storeSettings: StoreSettingsRow;
   storeStatus: StoreWitaStatus;
 }
 
 export function HoursLocationSection({
+  storeSettings,
   storeStatus,
 }: HoursLocationSectionProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [copiedField, setCopiedField] = useState<'address' | 'phone' | null>(
     null,
   );
 
-  const statusLabel = storeStatus.isOpen ? t.hero.openNow : t.hero.closedNow;
+  const statusLabel = resolveStoreStatusText(storeStatus, {
+    openNow: t.hero.openNow,
+    closedNow: t.hero.closedNow,
+  });
+  const hoursLabel = formatStoreHoursLabel(
+    lang,
+    storeSettings,
+    t.hero.hoursDaily,
+  );
 
   async function handleCopy(text: string, field: 'address' | 'phone') {
     try {
@@ -66,7 +90,7 @@ export function HoursLocationSection({
                   <span>{t.hoursLocation.hoursCardTitle}</span>
                 </div>
                 <p className="mt-3 text-base font-semibold text-[#24301F]">
-                  {t.hero.hoursDaily}
+                  {hoursLabel}
                 </p>
                 <p className="mt-1 text-xs text-[#5A6652]">
                   {t.hoursLocation.hoursAutoNote}
@@ -82,13 +106,13 @@ export function HoursLocationSection({
                   <span>{t.hoursLocation.addressCardTitle}</span>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-[#24301F]">
-                  {STORE_INFO.address}
+                  {storeSettings.alamat}
                 </p>
               </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
                 <a
-                  href={STORE_INFO.googleMapsUrl}
+                  href={storeSettings.maps_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
@@ -98,7 +122,7 @@ export function HoursLocationSection({
                 </a>
                 <button
                   type="button"
-                  onClick={() => handleCopy(STORE_INFO.address, 'address')}
+                  onClick={() => handleCopy(storeSettings.alamat, 'address')}
                   className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#24301F]/15 bg-[#FFFDF7] px-4 py-2 text-xs font-semibold text-[#24301F] hover:bg-[#F3E9D2]"
                 >
                   {copiedField === 'address' ? (
@@ -120,11 +144,17 @@ export function HoursLocationSection({
             <div className="flex flex-col justify-between rounded-2xl bg-[#F6F1E6] p-5">
               <div>
                 <div className="flex items-center gap-2 text-sm font-bold text-[#24301F]">
-                  <MessageCircle className="h-4 w-4 text-[#4C6B32]" aria-hidden="true" />
+                  <MessageCircle
+                    className="h-4 w-4 text-[#4C6B32]"
+                    aria-hidden="true"
+                  />
                   <span>{t.hoursLocation.waCardTitle}</span>
                 </div>
-                <p dir="ltr" className="tabular-nums mt-3 w-fit text-base font-bold text-[#7A4A2B]">
-                  {STORE_INFO.whatsappDisplay}
+                <p
+                  dir="ltr"
+                  className="tabular-nums mt-3 w-fit text-base font-bold text-[#7A4A2B]"
+                >
+                  {storeSettings.whatsapp}
                 </p>
                 <p className="mt-1 text-xs text-[#5A6652]">
                   {t.hoursLocation.waNote}
@@ -133,7 +163,7 @@ export function HoursLocationSection({
 
               <div className="mt-5 flex flex-wrap gap-2">
                 <a
-                  href={`https://wa.me/${STORE_INFO.whatsappLinkNumber}`}
+                  href={buildWhatsAppUrl('Halo Gerai Deru!', storeSettings.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-press inline-flex items-center gap-1.5 rounded-full bg-[#4C6B32] px-4 py-2 text-xs font-semibold text-[#FFFDF7] hover:bg-[#3D5727]"
@@ -142,9 +172,7 @@ export function HoursLocationSection({
                 </a>
                 <button
                   type="button"
-                  onClick={() =>
-                    handleCopy(STORE_INFO.whatsappDisplay, 'phone')
-                  }
+                  onClick={() => handleCopy(storeSettings.whatsapp, 'phone')}
                   className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#24301F]/15 bg-[#FFFDF7] px-4 py-2 text-xs font-semibold text-[#24301F] hover:bg-[#F3E9D2]"
                 >
                   {copiedField === 'phone' ? (

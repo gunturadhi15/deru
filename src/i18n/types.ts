@@ -1,4 +1,4 @@
-import type { MenuFilterCategory } from '../utils/catalogFilter';
+export type BuiltinMenuFilterCategory = 'Semua' | 'Matcha' | 'Coffee' | 'Lainnya';
 
 export type LanguageCode =
   | 'id'
@@ -62,7 +62,7 @@ export interface TranslationDictionary {
     add: string;
     inOrder: (qty: number) => string;
   };
-  categories: Record<MenuFilterCategory, string>;
+  categories: Record<BuiltinMenuFilterCategory, string>;
   detail: {
     closeLabel: string;
     noteLabel: string;

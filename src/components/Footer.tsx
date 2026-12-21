@@ -1,13 +1,22 @@
-import { Lock } from 'lucide-react';
-import { ASSETS_PATHS, STORE_INFO } from '../data/deruData';
+import { ASSETS_PATHS, type StoreSettingsRow } from '../shared';
+import { ExternalLink, Lock } from 'lucide-react';
 import { useLanguage } from '../i18n/useLanguage';
+import { formatStoreHoursLabel } from '../utils/storeDisplay';
 
 interface FooterProps {
-  onOpenAdmin: () => void;
+  storeSettings: StoreSettingsRow;
 }
 
-export function Footer({ onOpenAdmin }: FooterProps) {
-  const { t } = useLanguage();
+export function Footer({ storeSettings }: FooterProps) {
+  const { lang, t } = useLanguage();
+  const adminUrl = (import.meta.env.VITE_ADMIN_URL as string | undefined) || '';
+
+  const hoursLabel = formatStoreHoursLabel(
+    lang,
+    storeSettings,
+    t.hero.hoursDaily,
+  );
+  const taglineMatch = storeSettings.tagline.match(/^(.*\band\s+)(.+)$/i);
 
   return (
     <footer className="bg-[#1F2B18] text-[#F3E9D2]">
@@ -16,21 +25,27 @@ export function Footer({ onOpenAdmin }: FooterProps) {
           <div className="flex items-start gap-3.5">
             <img
               src={ASSETS_PATHS.logo}
-              alt="Logo Gerai Deru"
+              alt={`Logo ${storeSettings.nama}`}
               className="h-10 w-10 shrink-0 object-contain"
             />
             <div>
               <p className="text-base font-bold text-[#FFFDF7]">
-                {STORE_INFO.name}
+                {storeSettings.nama}
               </p>
               <p className="text-sm text-[#F3E9D2]/85">
-                {STORE_INFO.taglineLead}{' '}
-                <span className="font-serif-accent text-base text-[#FFFDF7]">
-                  {STORE_INFO.taglineAccent}
-                </span>
+                {taglineMatch ? (
+                  <>
+                    {taglineMatch[1]}
+                    <span className="font-serif-accent text-base text-[#FFFDF7]">
+                      {taglineMatch[2]}
+                    </span>
+                  </>
+                ) : (
+                  storeSettings.tagline
+                )}
               </p>
               <p className="mt-1 text-xs text-[#F3E9D2]/65">
-                {t.hero.hoursDaily} · {t.footer.baliLabel}
+                {hoursLabel} · {t.footer.baliLabel}
               </p>
             </div>
           </div>
@@ -54,19 +69,47 @@ export function Footer({ onOpenAdmin }: FooterProps) {
             >
               {t.nav.order}
             </a>
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#F3E9D2]/25 px-3.5 py-1.5 text-[#F3E9D2] hover:bg-[#F3E9D2]/10"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.footer.adminBtn}</span>
-            </button>
+
+            {storeSettings.sosmed.instagram ? (
+              <a
+                href={storeSettings.sosmed.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[#F3E9D2]/80 hover:text-[#FFFDF7]"
+              >
+                <span>Instagram</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            ) : null}
+
+            {storeSettings.sosmed.tiktok ? (
+              <a
+                href={storeSettings.sosmed.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[#F3E9D2]/80 hover:text-[#FFFDF7]"
+              >
+                <span>TikTok</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            ) : null}
+
+            {adminUrl ? (
+              <a
+                href={adminUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[#F3E9D2]/25 px-3.5 py-1.5 text-[#F3E9D2] hover:bg-[#F3E9D2]/10"
+              >
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.footer.adminBtn}</span>
+              </a>
+            ) : null}
           </div>
         </div>
 
         <p className="mt-6 text-xs text-[#F3E9D2]/60">
-          {STORE_INFO.address} · WhatsApp {STORE_INFO.whatsappDisplay}
+          {storeSettings.alamat} · WhatsApp {storeSettings.whatsapp}
         </p>
       </div>
     </footer>
